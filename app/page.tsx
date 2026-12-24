@@ -6,6 +6,9 @@ type PlaceType = "Ville / village" | "Pays / région" | "Restaurant" | "Parc / n
 type Difficulty = "Facile" | "Moyen" | "Difficile" | "Expert";
 type Word = { id: string; name: string; type: PlaceType; difficulty: Difficulty };
 type Settings = { teamA: string; teamB: string; seconds: number };
+type PictionaryDifficulty = "Facile" | "Intermédiaire" | "Difficile";
+type PictionaryWord = { id: string; word: string; category: string; difficulty: PictionaryDifficulty };
+type FakePrompt = { word: string; category: string };
 
 const CSV_PATH = "https://raw.githubusercontent.com/peppa27/ou-est-ce-quon-sen-va/main/public/lieux.csv";
 const CSV_FALLBACK_PATH = "/lieux.csv";
@@ -13,6 +16,32 @@ const STORAGE_WORDS = "ouest_words_v4";
 const STORAGE_SETTINGS = "ouest_settings_v1";
 const PLACE_TYPES: PlaceType[] = ["Ville / village", "Pays / région", "Restaurant", "Parc / nature", "Attraction / loisir", "Monument / site historique", "Musée / culture", "Commerce", "Centre commercial", "Sport / aréna", "Hôtel", "Quartier / rue", "Lieu fictif", "Autre lieu"];
 const DIFFICULTIES: Difficulty[] = ["Facile", "Moyen", "Difficile", "Expert"];
+const PICTIONARY_STORAGE = "ouest_pictionary_v1";
+const PICTIONARY_CATEGORIES = ["Objets", "Actions", "Situations", "Concepts abstraits"];
+const PICTIONARY_DIFFICULTIES: PictionaryDifficulty[] = ["Facile", "Intermédiaire", "Difficile"];
+const INITIAL_PICTIONARY_WORDS: PictionaryWord[] = [
+  ["Bonhomme de neige","Objets","Facile"],["Montagne russe","Objets","Facile"],["Barbecue","Objets","Facile"],["Dentiste","Situations","Facile"],
+  ["Aspirateur","Objets","Facile"],["Feu d’artifice","Situations","Facile"],["Machine à laver","Objets","Facile"],["Pneu crevé","Situations","Facile"],
+  ["Parapluie","Objets","Facile"],["Trampoline","Objets","Facile"],["Faire du ski","Actions","Facile"],["Éternuer","Actions","Facile"],
+  ["Coup de foudre","Concepts abstraits","Intermédiaire"],["Avoir deux mains gauches","Situations","Intermédiaire"],["Faire la grasse matinée","Actions","Intermédiaire"],["Être dans la lune","Situations","Intermédiaire"],
+  ["Avoir un chat dans la gorge","Situations","Intermédiaire"],["Prendre ses jambes à son cou","Actions","Intermédiaire"],["Un mauvais perdant","Situations","Intermédiaire"],["Une crise existentielle","Concepts abstraits","Intermédiaire"],
+  ["Espionner","Actions","Intermédiaire"],["Perdre ses clés","Situations","Intermédiaire"],["Rencontrer son ex","Situations","Intermédiaire"],["Se marier","Actions","Intermédiaire"],
+  ["Une crise de la quarantaine","Situations","Difficile"],["Le syndrome de l’imposteur","Concepts abstraits","Difficile"],["Faire semblant de comprendre","Actions","Difficile"],["Un lendemain de veille","Situations","Difficile"],
+  ["La jalousie professionnelle","Concepts abstraits","Difficile"],["Un rendez-vous gênant","Situations","Difficile"],["Un mensonge incontrôlable","Situations","Difficile"],["Cacher qu’on est ivre","Actions","Difficile"],
+  ["Patience","Concepts abstraits","Facile"],["Liberté","Concepts abstraits","Intermédiaire"],["Malchance","Concepts abstraits","Intermédiaire"],["Jalousie","Concepts abstraits","Intermédiaire"],
+  ["Aspirer le tapis","Actions","Facile"],["Sauter à la corde","Actions","Facile"],["Rater son avion","Situations","Intermédiaire"],["Faire un gâteau","Actions","Facile"],
+  ["Un embouteillage","Situations","Intermédiaire"],["Un secret","Concepts abstraits","Intermédiaire"],["Un volcan en éruption","Situations","Intermédiaire"],["Un fantôme","Objets","Facile"],
+  ["Une demande en mariage","Situations","Intermédiaire"],["Un examen surprise","Situations","Intermédiaire"],["Un déménagement","Situations","Intermédiaire"],["La procrastination","Concepts abstraits","Difficile"]
+].map(([word,category,difficulty], index) => ({id:`pictionary-${index+1}`,word,category,difficulty: difficulty as PictionaryDifficulty}));
+const FAKE_ARTIST_CATEGORIES = ["Objets","Animaux","Noël","Personnages et célébrités","Lieux","Concepts"];
+const FAKE_ARTIST_PROMPTS: FakePrompt[] = [
+  ...["Grille-pain","Toilette","Aspirateur","Trottinette","Parapluie","Machine à laver","Caddie","Baignoire"].map(word=>({word,category:"Objets"})),
+  ...["Flamant rose","Paresseux","Autruche","Castor","Hérisson","Chauve-souris","Pieuvre","Dinde"].map(word=>({word,category:"Animaux"})),
+  ...["Renne","Bonhomme de neige","Traîneau","Guirlande","Cadeau","Bas de Noël","Sapin","Lutin"].map(word=>({word,category:"Noël"})),
+  ...["Shrek","Harry Potter","Homer Simpson","Spider-Man","Barbie","Mickey Mouse","Le Grinch","Mario"].map(word=>({word,category:"Personnages et célébrités"})),
+  ...["Costco","Tour Eiffel","Disneyland","Plage","Hôpital","Station-service","Aéroport","Chalet"].map(word=>({word,category:"Lieux"})),
+  ...["Retraite","Vacances","Mariage","Embouteillage","Camping","Réveil difficile","Party de Noël","Premier rendez-vous"].map(word=>({word,category:"Concepts"}))
+];
 
 async function loadPublishedWords(): Promise<Word[]> {
   const cacheBuster = Date.now();
@@ -106,7 +135,25 @@ export default function Home() {
   const [wordsReady,setWordsReady] = useState(false);
   const [settingsReady,setSettingsReady] = useState(false);
   const [settings,setSettings] = useState<Settings>({teamA:"Équipe A",teamB:"Équipe B",seconds:90});
-  const [tab,setTab] = useState<"jeu"|"banque">("jeu");
+  const [tab,setTab] = useState<"jeu"|"banque"|"pictionary"|"fakeartist">("jeu");
+  const [pictionaryWords,setPictionaryWords] = useState<PictionaryWord[]>(INITIAL_PICTIONARY_WORDS);
+  const [pictionaryReady,setPictionaryReady] = useState(false);
+  const [pictionaryCategory,setPictionaryCategory] = useState("Toutes");
+  const [pictionaryDifficulty,setPictionaryDifficulty] = useState("Toutes");
+  const [pictionaryCurrent,setPictionaryCurrent] = useState<PictionaryWord|null>(null);
+  const [pictionaryUsed,setPictionaryUsed] = useState<string[]>([]);
+  const [pictionaryNewWord,setPictionaryNewWord] = useState("");
+  const [pictionaryNewCategory,setPictionaryNewCategory] = useState("Objets");
+  const [pictionaryNewDifficulty,setPictionaryNewDifficulty] = useState<PictionaryDifficulty>("Facile");
+  const [faNames,setFaNames] = useState<string[]>(Array.from({length:9},(_,i)=>`Joueur ${i+1}`));
+  const [faCategory,setFaCategory] = useState("Au hasard");
+  const [faPhase,setFaPhase] = useState<"setup"|"reveal"|"drawing">("setup");
+  const [faOrder,setFaOrder] = useState<number[]>([]);
+  const [faRevealIndex,setFaRevealIndex] = useState(0);
+  const [faCardVisible,setFaCardVisible] = useState(false);
+  const [faPrompt,setFaPrompt] = useState<FakePrompt|null>(null);
+  const [faFakeIndex,setFaFakeIndex] = useState(-1);
+  const [faAnswerVisible,setFaAnswerVisible] = useState(false);
   const [started,setStarted] = useState(false);
   const [roundWords,setRoundWords] = useState<Word[]>([]);
   const [index,setIndex] = useState(0);
@@ -123,6 +170,19 @@ export default function Home() {
   const [excludeFiction,setExcludeFiction] = useState(false);
   const interval = useRef<ReturnType<typeof setInterval>|null>(null);
 
+  useEffect(() => {
+    try {
+      const savedPictionary = localStorage.getItem(PICTIONARY_STORAGE);
+      if (savedPictionary) {
+        const parsed = JSON.parse(savedPictionary);
+        if (Array.isArray(parsed)) setPictionaryWords(parsed);
+      }
+    } catch { /* Keep the built-in word bank if local data is invalid. */ }
+    setPictionaryReady(true);
+  }, []);
+  useEffect(() => {
+    if (pictionaryReady) localStorage.setItem(PICTIONARY_STORAGE, JSON.stringify(pictionaryWords));
+  }, [pictionaryWords,pictionaryReady]);
   useEffect(() => {
     const savedSettings = localStorage.getItem(STORAGE_SETTINGS);
     if (savedSettings) {
@@ -164,6 +224,8 @@ export default function Home() {
   const minutes=String(Math.floor(remaining/60)).padStart(2,"0");
   const seconds=String(remaining%60).padStart(2,"0");
   const filteredWords=useMemo(()=>words.filter(w=>(filterType==="Tous"||w.type===filterType)&&(filterDifficulty==="Toutes"||w.difficulty===filterDifficulty)),[words,filterType,filterDifficulty]);
+  const filteredPictionaryWords=useMemo(()=>pictionaryWords.filter(w=>(pictionaryCategory==="Toutes"||w.category===pictionaryCategory)&&(pictionaryDifficulty==="Toutes"||w.difficulty===pictionaryDifficulty)),[pictionaryWords,pictionaryCategory,pictionaryDifficulty]);
+  const faCurrentPlayer = faOrder.length ? faNames[faOrder[faRevealIndex]] : "";
   const startGame=()=>{const pool=shuffle(words.filter(w=>!excludeFiction||w.type!=="Lieu fictif"));if(pool.length===0)return;setRoundWords(pool);setIndex(0);setScores([0,0]);setTurn(0);setRemaining(settings.seconds);setStarted(true);setRunning(false)};
   const nextCard=(point:boolean)=>{if(point)setScores(s=>s.map((v,i)=>i===turn?v+1:v));if(index+1>=roundWords.length){setRoundWords(shuffle(words));setIndex(0)}else setIndex(i=>i+1)};
   const endTurn=()=>{setRunning(false);setTurn(t=>1-t);setRemaining(settings.seconds)};
@@ -207,10 +269,47 @@ export default function Home() {
     }
   };
   const removeWord=(id:string)=>{if(confirm("Retirer ce lieu de la banque?")){setWords(w=>w.filter(x=>x.id!==id));if(editingId===id)cancelEdit()}};
+  const drawPictionaryWord=()=>{
+    const available=filteredPictionaryWords.filter(w=>!pictionaryUsed.includes(w.id));
+    const pool=available.length?available:filteredPictionaryWords;
+    if(!pool.length)return;
+    const chosen=pool[Math.floor(Math.random()*pool.length)];
+    setPictionaryCurrent(chosen);
+    setPictionaryUsed(available.length?[...pictionaryUsed,chosen.id]:[chosen.id]);
+  };
+  const addPictionaryWord=()=>{
+    const word=pictionaryNewWord.trim();
+    if(!word)return;
+    if(pictionaryWords.some(w=>w.word.toLocaleLowerCase()===word.toLocaleLowerCase())){alert("Ce mot est déjà dans la banque Pictionary.");return;}
+    setPictionaryWords(w=>[{id:crypto.randomUUID(),word,category:pictionaryNewCategory,difficulty:pictionaryNewDifficulty},...w]);
+    setPictionaryNewWord("");
+  };
+  const removePictionaryWord=(id:string)=>{if(confirm("Retirer ce mot de la banque Pictionary?")){setPictionaryWords(w=>w.filter(x=>x.id!==id));if(pictionaryCurrent?.id===id)setPictionaryCurrent(null);}};
+  const changeFaPlayerCount=(count:number)=>setFaNames(current=>Array.from({length:count},(_,i)=>current[i]??`Joueur ${i+1}`));
+  const startFakeArtist=()=>{
+    const names=faNames.map((n,i)=>n.trim()||`Joueur ${i+1}`);
+    if(names.length<3){alert("Il faut au moins 3 artistes.");return;}
+    const promptPool=faCategory==="Au hasard"?FAKE_ARTIST_PROMPTS:FAKE_ARTIST_PROMPTS.filter(p=>p.category===faCategory);
+    const prompt=promptPool[Math.floor(Math.random()*promptPool.length)];
+    setFaNames(names);
+    setFaPrompt(prompt);
+    setFaFakeIndex(Math.floor(Math.random()*names.length));
+    setFaOrder(shuffle(names.map((_,i)=>i)));
+    setFaRevealIndex(0);
+    setFaCardVisible(false);
+    setFaAnswerVisible(false);
+    setFaPhase("reveal");
+  };
+  const hideAndNextFaCard=()=>{
+    setFaCardVisible(false);
+    if(faRevealIndex+1>=faOrder.length){setFaPhase("drawing");}
+    else setFaRevealIndex(i=>i+1);
+  };
+  const resetFakeArtist=()=>{setFaPhase("setup");setFaCardVisible(false);setFaAnswerVisible(false);setFaPrompt(null);setFaOrder([]);setFaRevealIndex(0);};
   return <main className="shell">
     <header className="topbar"><div className="brand">OÙ EST-CE QU’ON <span>S’EN VA ?</span></div><div className="pill">JEU D’AMBIANCE · BÊTA</div></header>
     <div className="hero"><div className="eyebrow">Décris. Fais deviner. Avance.</div><h1>Où est-ce qu’on<br/><em>s’en va ?</em></h1><p>Fais deviner le lieu à ton équipe sans jamais dire son nom. Pas de mime, juste tes mots, ton imagination et un peu de stratégie.</p></div>
-    <div className="tabs"><button className={tab==="jeu"?"tab active":"tab"} onClick={()=>setTab("jeu")}>🎲 Jouer</button><button className={tab==="banque"?"tab active":"tab"} onClick={()=>setTab("banque")}>📚 Banque de lieux</button></div>
+    <div className="tabs"><button className={tab==="jeu"?"tab active":"tab"} onClick={()=>setTab("jeu")}>🎲 Jouer</button><button className={tab==="banque"?"tab active":"tab"} onClick={()=>setTab("banque")}>📚 Lieux</button><button className={tab==="pictionary"?"tab active":"tab"} onClick={()=>setTab("pictionary")}>✏️ Pictionary</button><button className={tab==="fakeartist"?"tab active":"tab"} onClick={()=>setTab("fakeartist")}>🕵️ Fake Artist</button></div>
     {tab==="jeu"&&!started&&<><section className="panel"><h2>Préparez la partie</h2><div className="grid2"><div className="field"><label>ÉQUIPE 1</label><input value={settings.teamA} onChange={e=>setSettings(s=>({...s,teamA:e.target.value}))}/></div><div className="field"><label>ÉQUIPE 2</label><input value={settings.teamB} onChange={e=>setSettings(s=>({...s,teamB:e.target.value}))}/></div></div><div className="field"><label>DURÉE D’UN TOUR</label><select value={settings.seconds} onChange={e=>setSettings(s=>({...s,seconds:Number(e.target.value)}))}><option value={60}>60 secondes</option><option value={90}>90 secondes</option><option value={120}>120 secondes</option></select></div><div className="field"><label>BANQUE DE MOTS</label><label style={{display:"flex",gap:9,alignItems:"center",fontSize:13,color:"var(--ink)"}}><input type="checkbox" checked={excludeFiction} onChange={e=>setExcludeFiction(e.target.checked)} style={{width:18}}/> Exclure les lieux fictifs</label></div><div className="notice">{wordsReady ? `${words.length} lieux dans la banque.` : "Chargement de la banque…"} Les mots sont mélangés et ne reviennent pas avant que la pile soit épuisée.</div><button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0}>Lancer la partie →</button></section></>}
     {tab==="jeu"&&started&&<><div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className={turn===i?"score current":"score"} key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div><section className="panel"><div className="gamehead"><div><div className="small-label">AU TOUR DE</div><strong>{turn===0?settings.teamA:settings.teamB}</strong></div><div className={remaining<=10?"timer urgent":"timer"}>{minutes}:{seconds}</div></div><div className="progress"><div style={{width:(remaining/settings.seconds*100)+"%"}}/></div><div className="wordcard"><div className="category">{current?.type} · {current?.difficulty}</div><h2>{current?.name??"Fin de la pile"}</h2><p>Fais deviner sans dire le nom, sans épeler et sans donner le nombre de syllabes.</p></div><div className="btnrow"><button className="btn secondary" style={{flex:1}} onClick={()=>setRunning(v=>!v)}>{running?"⏸ Pause":"▶ Démarrer"}</button><button className="btn secondary" style={{flex:1}} onClick={()=>setRemaining(settings.seconds)}>↺ Réinitialiser</button></div><div className="btnrow" style={{marginTop:10}}><button className="btn accent" style={{flex:1}} onClick={()=>nextCard(true)}>✓ Bonne réponse</button><button className="btn danger" style={{flex:1}} onClick={()=>nextCard(false)}>Passer</button></div><button className="btn primary wide" style={{marginTop:10}} onClick={endTurn}>Terminer le tour de {turn===0?settings.teamA:settings.teamB}</button><button className="btn secondary wide" style={{marginTop:8}} onClick={reset}>Terminer la partie</button></section></>}
     {tab==="banque"&&<section className="panel"><div className="sectionhead"><h2>Ta banque de lieux</h2><span className="count">{words.length} entrées</span></div><p className="hint">Ajoute, classe et retire les lieux directement ici. Le fichier officiel est <code>public/lieux.csv</code> dans <a href="https://github.com/peppa27/ou-est-ce-quon-sen-va/blob/main/public/lieux.csv" target="_blank" rel="noreferrer">GitHub</a>. Les changements faits ici restent sur cet appareil jusqu’à leur exportation.</p><div className="field"><label>NOUVEAU LIEU</label><input placeholder="Ex. : Cabane à sucre…" value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addWord()}/></div><div className="grid2"><div className="field"><label>TYPE</label><select value={newType} onChange={e=>setNewType(e.target.value as PlaceType)}>{PLACE_TYPES.map(type=><option key={type}>{type}</option>)}</select></div><div className="field"><label>DIFFICULTÉ</label><select value={newDifficulty} onChange={e=>setNewDifficulty(e.target.value as Difficulty)}><option>Facile</option><option>Moyen</option><option>Difficile</option><option>Expert</option></select></div></div><button className="btn primary wide" onClick={addWord} disabled={!newName.trim()}>{editingId?"Enregistrer la modification":"+ Ajouter à la banque"}</button><div className="btnrow" style={{gap:8,marginTop:12,flexWrap:"wrap"}}>
@@ -222,6 +321,64 @@ export default function Home() {
   <button className="btn secondary" onClick={restorePublishedCsv}>Restaurer la version GitHub</button>
 </div>
 <p className="hint" style={{marginTop:10}}>Pour partager tes changements : exporte le CSV, remplace <strong>public/lieux.csv</strong> dans GitHub, puis clique sur <strong>Restaurer la version GitHub</strong> sur chaque téléphone. Le CSV est lu directement depuis GitHub : aucun redéploiement n’est nécessaire.</p>{editingId&&<button className="btn secondary wide" style={{marginTop:8}} onClick={cancelEdit}>Annuler la modification</button>}<div className="grid2" style={{marginTop:22}}><div className="field"><label>FILTRER PAR TYPE</label><select value={filterType} onChange={e=>setFilterType(e.target.value)}><option>Tous</option>{PLACE_TYPES.map(type=><option key={type}>{type}</option>)}</select></div><div className="field"><label>FILTRER PAR DIFFICULTÉ</label><select value={filterDifficulty} onChange={e=>setFilterDifficulty(e.target.value)}><option>Toutes</option>{DIFFICULTIES.map(difficulty=><option key={difficulty}>{difficulty}</option>)}</select></div></div><div className="wordlist">{filteredWords.map(w=><div className="wordrow" key={w.id}><div><strong>{w.name}</strong><small>{w.type} · {w.difficulty}</small></div><div className="btnrow"><button style={{background:"#edf1ea",color:"var(--ink)"}} onClick={()=>editWord(w)}>Modifier</button><button onClick={()=>removeWord(w.id)}>Retirer</button></div></div>)}</div></section>}
+
+    {tab==="pictionary"&&<section className="panel">
+      <div className="sectionhead"><h2>Banque d’idées Pictionary</h2><span className="count">{pictionaryWords.length} mots</span></div>
+      <p className="hint">Pioche un mot au hasard, ou explore la banque par catégorie et difficulté. Les mots que tu ajoutes restent enregistrés sur cet appareil.</p>
+      <div className="grid2">
+        <div className="field"><label>CATÉGORIE</label><select value={pictionaryCategory} onChange={e=>{setPictionaryCategory(e.target.value);setPictionaryCurrent(null);setPictionaryUsed([]);}}><option>Toutes</option>{PICTIONARY_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
+        <div className="field"><label>DIFFICULTÉ</label><select value={pictionaryDifficulty} onChange={e=>{setPictionaryDifficulty(e.target.value);setPictionaryCurrent(null);setPictionaryUsed([]);}}><option>Toutes</option>{PICTIONARY_DIFFICULTIES.map(d=><option key={d}>{d}</option>)}</select></div>
+      </div>
+      <div className="notice">{filteredPictionaryWords.length} idées disponibles avec ces filtres. Les mots tirés ne reviennent pas avant que la pile filtrée soit épuisée.</div>
+      <div className="wordcard pictionary-card">
+        {pictionaryCurrent?<><div className="category">{pictionaryCurrent.category} · {pictionaryCurrent.difficulty}</div><h2>{pictionaryCurrent.word}</h2><p>Fais deviner en dessinant. Aucun mot, lettre ou chiffre.</p></>:<><div className="category">À TOI DE DESSINER</div><h2>Prêt à piger ?</h2><p>Le prochain mot apparaîtra ici.</p></>}
+      </div>
+      <button className="btn primary wide" onClick={drawPictionaryWord} disabled={!filteredPictionaryWords.length}>🎲 {pictionaryCurrent?"Tirer le prochain mot":"Tirer un mot"}</button>
+      <div className="sectionhead" style={{marginTop:24}}><h2>Ajouter une idée</h2></div>
+      <div className="field"><label>NOUVEAU MOT OU EXPRESSION</label><input placeholder="Ex. : Rater son autobus…" value={pictionaryNewWord} onChange={e=>setPictionaryNewWord(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addPictionaryWord()}/></div>
+      <div className="grid2">
+        <div className="field"><label>CATÉGORIE</label><select value={pictionaryNewCategory} onChange={e=>setPictionaryNewCategory(e.target.value)}>{PICTIONARY_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
+        <div className="field"><label>DIFFICULTÉ</label><select value={pictionaryNewDifficulty} onChange={e=>setPictionaryNewDifficulty(e.target.value as PictionaryDifficulty)}>{PICTIONARY_DIFFICULTIES.map(d=><option key={d}>{d}</option>)}</select></div>
+      </div>
+      <button className="btn secondary wide" onClick={addPictionaryWord} disabled={!pictionaryNewWord.trim()}>+ Ajouter à la banque</button>
+      <div className="sectionhead" style={{marginTop:24}}><h2>Liste des idées</h2><span className="count">{filteredPictionaryWords.length} affichées</span></div>
+      <div className="wordlist">{filteredPictionaryWords.map(w=><div className="wordrow" key={w.id}><div><strong>{w.word}</strong><small>{w.category} · {w.difficulty}</small></div><button onClick={()=>removePictionaryWord(w.id)}>Retirer</button></div>)}</div>
+      <p className="hint" style={{marginTop:12}}>La banque initiale contient des objets, actions, situations et concepts abstraits. Tu peux l’enrichir au fil des soirées.</p>
+    </section>}
+    {tab==="fakeartist"&&<section className="panel">
+      <div className="sectionhead"><h2>Fake Artist Goes to New York</h2><span className="count">3 à 10 artistes</span></div>
+      <p className="hint">Une personne est le faux artiste : elle connaît la catégorie, mais pas le mot. Les autres connaissent le mot secret. L’application distribue les rôles en privé, un joueur à la fois.</p>
+      {faPhase==="setup"&&<>
+        <div className="notice"><strong>Distribution sans cartes physiques :</strong> le téléphone passe d’une personne à l’autre. Chaque joueur ouvre uniquement sa carte, la mémorise, puis la masque avant de passer le téléphone.</div>
+        <div className="field"><label>NOMBRE DE PERSONNES QUI DESSINENT</label><select value={faNames.length} onChange={e=>changeFaPlayerCount(Number(e.target.value))}>{Array.from({length:8},(_,i)=>i+3).map(n=><option key={n} value={n}>{n} artistes</option>)}</select></div>
+        <div className="field"><label>CATÉGORIE DU MOT</label><select value={faCategory} onChange={e=>setFaCategory(e.target.value)}><option>Au hasard</option>{FAKE_ARTIST_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
+        <div className="sectionhead" style={{marginTop:18}}><h2>Prénoms des artistes</h2><span className="count">Ordre de révélation aléatoire</span></div>
+        <div className="player-grid">{faNames.map((name,i)=><div className="field" key={i}><label>ARTISTE {i+1}</label><input value={name} onChange={e=>setFaNames(current=>current.map((v,j)=>j===i?e.target.value:v))} placeholder={`Joueur ${i+1}`}/></div>)}</div>
+        <div className="notice">À 10 personnes au total, vous pouvez désigner 1 animateur qui distribue les cartes et ne dessine pas, puis 9 artistes. Si tout le monde veut dessiner, sélectionnez 10 artistes et passez simplement le téléphone à chacun.</div>
+        <button className="btn primary wide" onClick={startFakeArtist}>Préparer une manche et distribuer les rôles →</button>
+      </>}
+      {faPhase==="reveal"&&faPrompt&&<>
+        <div className="reveal-progress"><div className="small-label">DISTRIBUTION DES RÔLES</div><strong>{faRevealIndex+1} / {faOrder.length}</strong><div className="progress"><div style={{width:`${((faRevealIndex+1)/faOrder.length)*100}%`}}/></div></div>
+        {!faCardVisible?<div className="private-card">
+          <div className="small-label">PASSE LE TÉLÉPHONE À</div><h2>{faCurrentPlayer}</h2>
+          <p>Assure-toi que les autres ne regardent pas l’écran. Quand tu es seul à le voir, révèle ta carte.</p>
+          <button className="btn primary wide" onClick={()=>setFaCardVisible(true)}>Révéler ma carte</button>
+        </div>:<div className={faOrder[faRevealIndex]===faFakeIndex?"private-card fake-card":"private-card artist-card"}>
+          {faOrder[faRevealIndex]===faFakeIndex?<><div className="small-label">TON RÔLE SECRET</div><h2>Tu es le faux artiste !</h2><p>Tu connais la catégorie, mais pas le mot. Observe les dessins et essaie de te fondre dans le groupe.</p><div className="secret-category">Catégorie : <strong>{faPrompt.category}</strong></div></>:<><div className="small-label">TON RÔLE SECRET</div><h2>Tu es artiste</h2><div className="secret-word">{faPrompt.word}</div><div className="secret-category">Catégorie : <strong>{faPrompt.category}</strong></div><p>Mémorise le mot. Ne le dis pas et ne laisse personne voir ton écran.</p></>}
+          <button className="btn primary wide" onClick={hideAndNextFaCard}>{faRevealIndex+1===faOrder.length?"Masquer ma carte et commencer le dessin":"Masquer ma carte et passer au suivant"}</button>
+        </div>}
+      </>}
+      {faPhase==="drawing"&&faPrompt&&<>
+        <div className="notice"><strong>Tout le monde a reçu son rôle.</strong> Le mot secret n’est plus affiché. Annoncez la catégorie à voix haute et commencez à dessiner.</div>
+        <div className="wordcard fake-category-card"><div className="category">CATÉGORIE COMMUNE</div><h2>{faPrompt.category}</h2><p>Le faux artiste connaît cette catégorie, mais ignore le mot précis.</p></div>
+        <div className="rules-list"><strong>Déroulement suggéré</strong><ol><li>À tour de rôle, chaque artiste trace une seule ligne sur la feuille commune.</li><li>Faites deux tours de table.</li><li>Tout le monde vote pour identifier le faux artiste.</li><li>S’il est démasqué, il a une chance de deviner le mot secret.</li></ol></div>
+        {faAnswerVisible&&<div className="answer-reveal"><div className="small-label">RÉSULTAT DE LA MANCHE</div><h2>{faPrompt.word}</h2><p>Le faux artiste était : <strong>{faNames[faFakeIndex]}</strong></p></div>}
+        <button className="btn secondary wide" onClick={()=>setFaAnswerVisible(v=>!v)}>{faAnswerVisible?"Masquer le résultat":"Révéler le mot et le faux artiste après le vote"}</button>
+        <div className="btnrow" style={{marginTop:10}}><button className="btn primary" style={{flex:1}} onClick={startFakeArtist}>Nouvelle manche</button><button className="btn secondary" style={{flex:1}} onClick={resetFakeArtist}>Modifier les joueurs</button></div>
+      </>}
+      <p className="hint" style={{marginTop:16}}>Astuce : utilisez une seule feuille ou un tableau et un marqueur. Le téléphone sert uniquement à distribuer les rôles et à garder le mot secret hors de vue pendant le dessin.</p>
+    </section>}
+
     <div className="footer">OÙ EST-CE QU’ON S’EN VA ? · FAIT POUR JOUER ENSEMBLE</div>
   </main>;
 }
