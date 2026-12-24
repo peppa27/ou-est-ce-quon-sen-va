@@ -8,7 +8,8 @@ Application web mobile-first pour un jeu d'ambiance : faire deviner des lieux à
 - Tours de 60, 90 ou 120 secondes.
 - Chronomètre démarrer / pause / réinitialiser.
 - Boutons « Bonne réponse » et « Passer ».
-- Banque de lieux modifiable dans l'interface : ajout, modification, retrait, catégorie et difficulté.
+- Banque de lieux modifiable dans l'interface : ajout, modification, retrait, type et difficulté.
+- Filtres indépendants par type de lieu et par difficulté.
 - Importation et exportation de la banque au format CSV.
 - Mélange des cartes sans répétition avant d'avoir parcouru la pile.
 
@@ -18,10 +19,10 @@ Le fichier officiel est `public/lieux.csv`. Il contient les colonnes suivantes :
 
 - `id` : identifiant unique.
 - `name` : nom du lieu.
-- `category` : `Québec`, `Restaurants et bouffe`, `Lieux fictifs` ou `Autres`.
+- `type` : type de lieu (ville, restaurant, parc/nature, attraction, monument, musée, commerce, lieu fictif, etc.).
 - `difficulty` : `Facile`, `Moyen`, `Difficile` ou `Expert`.
 
-Le site lit directement ce fichier public sur GitHub au chargement. Les changements faits dans l'interface sont conservés dans le navigateur de l'appareil utilisé.
+Le site lit directement ce fichier public sur GitHub au chargement. Les changements faits dans l'interface sont conservés dans le navigateur de l'appareil utilisé. La banque actuelle compte 147 lieux uniques, chacun avec un type et une difficulté.
 
 Pour partager tes changements avec les autres appareils :
 
