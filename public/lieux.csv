@@ -1,81 +1,148 @@
-﻿id,name,category,difficulty
-"seed-0","Casino du Lac-Leamy","Québec","Moyen"
-"seed-1","Parc national Forillon","Québec","Difficile"
-"seed-2","Fort Chambly","Québec","Moyen"
-"seed-3","Jurassic Park","Lieux fictifs","Facile"
-"seed-4","Stade olympique de Montréal","Québec","Facile"
-"seed-5","Parc Safari","Québec","Moyen"
-"seed-6","Le pays d’Oz","Lieux fictifs","Moyen"
-"seed-7","Val-d’Or","Québec","Difficile"
-"seed-8","Biodôme de Montréal","Québec","Moyen"
-"seed-9","La Prairie","Québec","Facile"
-"seed-10","Oratoire Saint-Joseph","Québec","Moyen"
-"seed-11","Poudlard","Lieux fictifs","Facile"
-"seed-12","Mordor","Lieux fictifs","Difficile"
-"seed-13","Gotham City","Lieux fictifs","Facile"
-"seed-14","Îles-de-Boucherville","Québec","Moyen"
-"seed-15","La Banquise","Québec","Moyen"
-"seed-16","Village québécois d’antan","Québec","Moyen"
-"seed-17","Tadoussac","Québec","Moyen"
-"seed-18","Aquarium du Québec","Québec","Moyen"
-"seed-19","La chocolaterie de Willy Wonka","Lieux fictifs","Facile"
-"seed-20","Mont-Sainte-Anne","Québec","Moyen"
-"seed-21","Vieux-Port de Montréal","Québec","Facile"
-"seed-22","Le Capitole","Lieux fictifs","Moyen"
-"seed-23","Hôtel de Glace","Québec","Moyen"
-"seed-24","La Ronde","Québec","Facile"
-"seed-25","Casino de Montréal","Québec","Moyen"
-"seed-26","Île d’Orléans","Québec","Moyen"
-"seed-27","Minas Tirith","Lieux fictifs","Expert"
-"seed-28","Zoo de Granby","Québec","Facile"
-"seed-29","Quartier DIX30","Québec","Facile"
-"seed-30","Pandora","Lieux fictifs","Moyen"
-"seed-31","IKEA Boucherville","Québec","Facile"
-"seed-32","Harendale","Québec","Difficile"
-"seed-33","RécréoParc","Québec","Moyen"
-"seed-34","Le jardin de ta sœur","Québec","Difficile"
-"seed-35","Promenades Saint-Bruno","Québec","Facile"
-"seed-36","Mont-Tremblant","Québec","Facile"
-"seed-37","Fjord du Saguenay","Québec","Difficile"
-"seed-38","Manic-5","Québec","Difficile"
-"seed-39","Tatooine","Lieux fictifs","Moyen"
-"seed-40","Centre Bell","Québec","Facile"
-"seed-41","Sanctuaire Notre-Dame-du-Cap","Québec","Difficile"
-"seed-42","Place Bell","Québec","Moyen"
-"seed-43","Trois-Pistoles","Québec","Difficile"
-"seed-44","Derry","Lieux fictifs","Difficile"
-"seed-45","Costco de Brossard","Québec","Facile"
-"seed-46","Arendelle","Lieux fictifs","Moyen"
-"seed-47","Jardin botanique de Montréal","Québec","Moyen"
-"seed-48","Le village des irréductibles Gaulois","Lieux fictifs","Moyen"
-"seed-49","Themyscira","Lieux fictifs","Difficile"
-"seed-50","Baie-Saint-Paul","Québec","Difficile"
-"seed-51","Village historique de Val-Jalbert","Québec","Difficile"
-"seed-52","Réserve faunique des Laurentides","Québec","Expert"
-"seed-53","Château Frontenac","Québec","Facile"
-"seed-54","Chute Montmorency","Québec","Facile"
-"seed-55","Parc de la Cité (Saint-Hubert)","Québec","Moyen"
-"seed-56","Parc Oméga","Québec","Moyen"
-"seed-57","Isla Nublar","Lieux fictifs","Difficile"
-"seed-58","La Comté","Lieux fictifs","Difficile"
-"seed-59","L’hôtel Overlook","Lieux fictifs","Difficile"
-"seed-60","La maison des McCallister","Lieux fictifs","Facile"
-"seed-61","Charlevoix","Québec","Moyen"
-"seed-62","Le marais de Shrek","Lieux fictifs","Facile"
-"seed-63","Le pays de Narnia","Lieux fictifs","Moyen"
-"seed-64","Saint-Sauveur","Québec","Moyen"
-"seed-65","Bromont","Québec","Moyen"
-"seed-66","Îles-de-la-Madeleine","Québec","Moyen"
-"seed-67","Mont-Saint-Bruno","Québec","Moyen"
-"seed-68","Rocher Percé","Québec","Facile"
-"seed-69","Metropolis","Lieux fictifs","Moyen"
-"seed-70","Barbies","Québec","Facile"
-"seed-71","Petit-Champlain","Québec","Moyen"
-"seed-72","Fondcombe (Rivendell)","Lieux fictifs","Expert"
-"seed-73","Parc national de la Mauricie","Québec","Difficile"
-"seed-74","Mail Champlain","Québec","Facile"
-"seed-75","Parc Jean-Drapeau","Québec","Moyen"
-"seed-76","L’hôtel Transylvanie","Lieux fictifs","Facile"
-"seed-77","Hill Valley","Lieux fictifs","Moyen"
-"seed-78","Parc national de la Gaspésie","Québec","Difficile"
-"seed-79","Le chalet de quelqu’un du groupe","Québec","Difficile"
+id,name,type,difficulty
+lieu-001,Fort Chambly,Monument / site historique,Moyen
+lieu-002,Jurassic Park,Lieu fictif,Facile
+lieu-003,Stade olympique de Montréal,Sport / aréna,Facile
+lieu-004,Parc Safari,Parc / nature,Moyen
+lieu-005,Le pays d’Oz,Lieu fictif,Moyen
+lieu-006,Val-d’Or,Ville / village,Difficile
+lieu-007,Biodôme de Montréal,Musée / culture,Moyen
+lieu-008,La Prairie,Ville / village,Facile
+lieu-009,Oratoire Saint-Joseph,Monument / site historique,Moyen
+lieu-010,Poudlard,Lieu fictif,Facile
+lieu-011,Gotham City,Lieu fictif,Facile
+lieu-012,Îles-de-Boucherville,Parc / nature,Moyen
+lieu-013,La Banquise,Restaurant,Moyen
+lieu-014,Village québécois d’antan,Monument / site historique,Moyen
+lieu-015,Tadoussac,Ville / village,Moyen
+lieu-016,Aquarium du Québec,Musée / culture,Moyen
+lieu-017,La chocolaterie de Willy Wonka,Lieu fictif,Facile
+lieu-018,Mont-Sainte-Anne,Parc / nature,Moyen
+lieu-019,Vieux-Port de Montréal,Monument / site historique,Facile
+lieu-020,Le Capitole,Lieu fictif,Moyen
+lieu-021,Hôtel de Glace,Hôtel,Moyen
+lieu-022,La Ronde,Attraction / loisir,Facile
+lieu-023,Casino de Montréal,Attraction / loisir,Moyen
+lieu-024,Île d’Orléans,Pays / région,Moyen
+lieu-025,Zoo de Granby,Parc / nature,Facile
+lieu-026,Quartier DIX30,Centre commercial,Facile
+lieu-027,Pandora,Lieu fictif,Moyen
+lieu-028,IKEA Boucherville,Commerce,Facile
+lieu-029,Harendale,Autre lieu,Difficile
+lieu-030,RécréoParc,Parc / nature,Moyen
+lieu-031,Promenades Saint-Bruno,Centre commercial,Facile
+lieu-032,Mont-Tremblant,Ville / village,Facile
+lieu-033,Fjord du Saguenay,Parc / nature,Difficile
+lieu-034,Manic-5,Monument / site historique,Difficile
+lieu-035,Centre Bell,Sport / aréna,Facile
+lieu-036,Place Bell,Sport / aréna,Moyen
+lieu-037,Costco de Brossard,Commerce,Facile
+lieu-038,Jardin botanique de Montréal,Parc / nature,Moyen
+lieu-039,Le village des irréductibles Gaulois,Lieu fictif,Moyen
+lieu-040,Château Frontenac,Monument / site historique,Facile
+lieu-041,Chute Montmorency,Parc / nature,Facile
+lieu-042,Parc Oméga,Parc / nature,Moyen
+lieu-043,La maison des McCallister,Lieu fictif,Facile
+lieu-044,Charlevoix,Pays / région,Moyen
+lieu-045,Le marais de Shrek,Lieu fictif,Facile
+lieu-046,Le pays de Narnia,Lieu fictif,Moyen
+lieu-047,Saint-Sauveur,Ville / village,Moyen
+lieu-048,Bromont,Ville / village,Moyen
+lieu-049,Îles-de-la-Madeleine,Pays / région,Moyen
+lieu-050,Mont-Saint-Bruno,Parc / nature,Moyen
+lieu-051,Rocher Percé,Parc / nature,Facile
+lieu-052,Barbies,Restaurant,Facile
+lieu-053,Petit-Champlain,Quartier / rue,Moyen
+lieu-054,Mail Champlain,Centre commercial,Facile
+lieu-055,Parc Jean-Drapeau,Parc / nature,Moyen
+lieu-056,L’hôtel Transylvanie,Lieu fictif,Facile
+lieu-057,Cinémas Guzzo,Attraction / loisir,Moyen
+lieu-058,Machu Picchu,Monument / site historique,Moyen
+lieu-059,New York,Ville / village,Facile
+lieu-060,Grande muraille de Chine,Monument / site historique,Facile
+lieu-061,Bowling,Sport / aréna,Facile
+lieu-062,Karaoké,Sport / aréna,Moyen
+lieu-063,Madagascar,Pays / région,Facile
+lieu-064,Nouvelle-Zélande,Pays / région,Moyen
+lieu-065,Planétarium,Musée / culture,Moyen
+lieu-066,Taj Mahal,Monument / site historique,Facile
+lieu-067,Rio de Janeiro,Ville / village,Facile
+lieu-068,Tour Eiffel,Monument / site historique,Facile
+lieu-069,Bangkok,Ville / village,Moyen
+lieu-070,Buenos Aires,Ville / village,Moyen
+lieu-071,Californie,Pays / région,Moyen
+lieu-072,Ciné-parc,Attraction / loisir,Moyen
+lieu-073,Camping,Sport / aréna,Moyen
+lieu-074,Broadway,Quartier / rue,Moyen
+lieu-075,McDonald's,Restaurant,Facile
+lieu-076,Washington (D.C.),Ville / village,Moyen
+lieu-077,Subway,Restaurant,Facile
+lieu-078,Statue de la Liberté,Monument / site historique,Facile
+lieu-079,Séoul,Ville / village,Moyen
+lieu-080,Tokyo,Ville / village,Facile
+lieu-081,Pôle Nord,Pays / région,Facile
+lieu-082,Ferme,Parc / nature,Facile
+lieu-083,Sydney,Ville / village,Facile
+lieu-084,Insectarium de Montréal,Musée / culture,Moyen
+lieu-085,Boston,Ville / village,Facile
+lieu-086,Tim Hortons,Restaurant,Facile
+lieu-087,Glissades d'eau,Attraction / loisir,Moyen
+lieu-088,Dublin,Ville / village,Moyen
+lieu-089,La Havane,Ville / village,Moyen
+lieu-090,Cabane à sucre,Restaurant,Moyen
+lieu-091,Varsovie,Ville / village,Moyen
+lieu-092,Starbucks,Restaurant,Facile
+lieu-093,Laser tag,Sport / aréna,Moyen
+lieu-094,Gym,Sport / aréna,Facile
+lieu-095,Lima,Ville / village,Moyen
+lieu-096,Pacini,Restaurant,Moyen
+lieu-097,Las Vegas,Ville / village,Facile
+lieu-098,Casablanca,Ville / village,Moyen
+lieu-099,Maison-Blanche,Monument / site historique,Facile
+lieu-100,Verger (autocueillette de pommes),Attraction / loisir,Moyen
+lieu-101,Tour CN,Monument / site historique,Moyen
+lieu-102,Arbre en Arbre,Attraction / loisir,Moyen
+lieu-103,Saint-Élie-de-Caxton,Ville / village,Difficile
+lieu-104,Londres,Ville / village,Moyen
+lieu-105,Zurich,Ville / village,Moyen
+lieu-106,St-Hubert,Restaurant,Moyen
+lieu-107,Lac-Mégantic,Ville / village,Moyen
+lieu-108,Arc de Triomphe,Monument / site historique,Moyen
+lieu-109,Big Ben,Monument / site historique,Facile
+lieu-110,Berlin,Ville / village,Moyen
+lieu-111,Patinoire,Sport / aréna,Moyen
+lieu-112,Walmart,Commerce,Facile
+lieu-113,Times Square,Quartier / rue,Moyen
+lieu-114,Coaticook,Ville / village,Moyen
+lieu-115,Eggsquis,Restaurant,Moyen
+lieu-116,Whistler,Ville / village,Moyen
+lieu-117,Grand Canyon,Parc / nature,Moyen
+lieu-118,Toronto,Ville / village,Facile
+lieu-119,Nicolet,Ville / village,Difficile
+lieu-120,Mexique,Pays / région,Facile
+lieu-121,Rigaud,Ville / village,Moyen
+lieu-122,Springfield,Lieu fictif,Moyen
+lieu-123,Nil,Parc / nature,Expert
+lieu-124,Atlantis,Lieu fictif,Facile
+lieu-125,Mont Everest,Parc / nature,Moyen
+lieu-126,Hawaï,Pays / région,Facile
+lieu-127,Haïti,Pays / région,Moyen
+lieu-128,Manitoba,Pays / région,Moyen
+lieu-129,Îles Galápagos,Pays / région,Expert
+lieu-130,Andalousie,Pays / région,Moyen
+lieu-131,Bikini Bottom,Lieu fictif,Facile
+lieu-132,Saint-Hyacinthe,Ville / village,Moyen
+lieu-133,Kilimandjaro,Parc / nature,Expert
+lieu-134,Île-du-Prince-Édouard,Pays / région,Moyen
+lieu-135,Maine,Pays / région,Moyen
+lieu-136,Cuba,Pays / région,Facile
+lieu-137,Chez Ashton,Restaurant,Moyen
+lieu-138,Canal de Lachine,Monument / site historique,Moyen
+lieu-139,Grande roue de Montréal,Attraction / loisir,Moyen
+lieu-140,La Belle Province,Restaurant,Moyen
+lieu-141,Rue Saint-Denis,Quartier / rue,Moyen
+lieu-142,Plaines d'Abraham,Parc / nature,Moyen
+lieu-143,Microbrasserie,Restaurant,Moyen
+lieu-144,Marché aux puces de Saint-Eustache,Commerce,Moyen
+lieu-145,Habitat 67,Monument / site historique,Moyen
+lieu-146,Biosphère de Montréal,Musée / culture,Moyen
+lieu-147,Au Pied de Cochon,Restaurant,Moyen
