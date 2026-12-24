@@ -7,11 +7,25 @@ type Difficulty = "Facile" | "Moyen" | "Difficile" | "Expert";
 type Word = { id: string; name: string; category: Category; difficulty: Difficulty };
 type Settings = { teamA: string; teamB: string; seconds: number };
 
-const CSV_PATH = "/lieux.csv";
+const CSV_PATH = "https://raw.githubusercontent.com/peppa27/ou-est-ce-quon-sen-va/main/public/lieux.csv";
+const CSV_FALLBACK_PATH = "/lieux.csv";
 const STORAGE_WORDS = "ouest_words_v3";
 const STORAGE_SETTINGS = "ouest_settings_v1";
 const CATEGORIES: Category[] = ["Québec", "Restaurants et bouffe", "Lieux fictifs", "Autres"];
 const DIFFICULTIES: Difficulty[] = ["Facile", "Moyen", "Difficile", "Expert"];
+
+async function loadPublishedWords(): Promise<Word[]> {
+  const cacheBuster = Date.now();
+  for (const url of [`${CSV_PATH}?t=${cacheBuster}`, `${CSV_FALLBACK_PATH}?t=${cacheBuster}`]) {
+    try {
+      const response = await fetch(url, { cache: "no-store" });
+      if (response.ok) return parseCsv(await response.text());
+    } catch {
+      // Try the local copy included in the deployment if GitHub is unreachable.
+    }
+  }
+  throw new Error("Impossible de charger le CSV publié dans GitHub.");
+}
 
 function parseCsv(source: string): Word[] {
   const rows: string[][] = [];
@@ -123,9 +137,7 @@ export default function Home() {
         } catch { /* Fall through to the published CSV. */ }
       }
       try {
-        const response = await fetch(CSV_PATH, { cache: "no-store" });
-        if (!response.ok) throw new Error("Impossible de charger le fichier CSV.");
-        setWords(parseCsv(await response.text()));
+        setWords(await loadPublishedWords());
       } catch (error) {
         console.error(error);
         alert("La banque de lieux n’a pas pu être chargée. Vérifie ta connexion Internet.");
@@ -181,9 +193,7 @@ export default function Home() {
   const restorePublishedCsv = async () => {
     if (!confirm("Remplacer les modifications de cet appareil par la version publiée dans GitHub ?")) return;
     try {
-      const response = await fetch(`${CSV_PATH}?t=${Date.now()}`, { cache: "no-store" });
-      if (!response.ok) throw new Error("Impossible de charger la version publiée.");
-      const published = parseCsv(await response.text());
+      const published = await loadPublishedWords();
       setWords(published);
       cancelEdit();
     } catch (error) {
