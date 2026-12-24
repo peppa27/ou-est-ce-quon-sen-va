@@ -2,15 +2,35 @@
 
 Application web mobile-first pour un jeu d'ambiance : faire deviner des lieux à son équipe sans prononcer le nom.
 
-## Fonctionnalités de cette première version
+## Fonctionnalités
 
 - Deux équipes avec noms personnalisables et pointage.
 - Tours de 60, 90 ou 120 secondes.
 - Chronomètre démarrer / pause / réinitialiser.
 - Boutons « Bonne réponse » et « Passer ».
-- Banque de lieux modifiable dans l'interface : ajout et retrait, catégorie et difficulté.
+- Banque de lieux modifiable dans l'interface : ajout, modification, retrait, catégorie et difficulté.
+- Importation et exportation de la banque au format CSV.
 - Mélange des cartes sans répétition avant d'avoir parcouru la pile.
-- Sauvegarde locale dans le navigateur de l'appareil.
+
+## Banque de lieux (CSV)
+
+Le fichier officiel est `public/lieux.csv`. Il contient les colonnes suivantes :
+
+- `id` : identifiant unique.
+- `name` : nom du lieu.
+- `category` : `Québec`, `Restaurants et bouffe`, `Lieux fictifs` ou `Autres`.
+- `difficulty` : `Facile`, `Moyen`, `Difficile` ou `Expert`.
+
+Le site charge ce fichier pour créer la banque de départ. Les changements faits dans l'interface sont conservés dans le navigateur de l'appareil utilisé.
+
+Pour partager tes changements avec les autres appareils :
+
+1. Dans l'onglet **Banque de lieux**, clique sur **Exporter CSV**.
+2. Dans GitHub, ouvre `public/lieux.csv` et remplace son contenu avec celui du fichier exporté (ou téléverse le fichier).
+3. Publie à nouveau le site sur Vercel.
+4. Dans le site, utilise **Restaurer la version GitHub** pour charger la banque publiée sur cet appareil.
+
+Tu peux aussi importer un CSV depuis l'interface. L'importation remplace la banque locale de cet appareil.
 
 ## Démarrer en local
 
@@ -25,19 +45,11 @@ Ouvrir http://localhost:3000.
 
 ## Déploiement sur Vercel
 
-1. Ouvrir Vercel et choisir **Add New → Project**.
-2. Importer le dépôt GitHub `peppa27/ou-est-ce-quon-sen-va`.
-3. Garder le framework **Next.js** détecté automatiquement.
-4. Cliquer sur **Deploy**.
-
-Les prochains commits sur `main` déclencheront normalement un nouveau déploiement si le projet Vercel est relié au dépôt.
-
-## Limite connue de la bêta
-
-La banque est enregistrée dans le stockage local du navigateur. Les modifications faites sur un téléphone ne sont donc pas encore visibles sur les autres téléphones. La prochaine étape technique est de connecter une base de données (par exemple Supabase) et de sécuriser l'écran d'administration.
+Le projet utilise Next.js. Le dépôt GitHub est `peppa27/ou-est-ce-quon-sen-va`.
 
 ## Structure
 
-- `app/page.tsx` : interface et logique du jeu.
+- `app/page.tsx` : interface, logique du jeu et import/export CSV.
 - `app/globals.css` : styles responsives.
 - `app/layout.tsx` : métadonnées et structure HTML.
+- `public/lieux.csv` : banque de lieux officielle.
