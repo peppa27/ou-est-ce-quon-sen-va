@@ -21,14 +21,13 @@ Le fichier officiel est `public/lieux.csv`. Il contient les colonnes suivantes :
 - `category` : `Québec`, `Restaurants et bouffe`, `Lieux fictifs` ou `Autres`.
 - `difficulty` : `Facile`, `Moyen`, `Difficile` ou `Expert`.
 
-Le site charge ce fichier pour créer la banque de départ. Les changements faits dans l'interface sont conservés dans le navigateur de l'appareil utilisé.
+Le site lit directement ce fichier public sur GitHub au chargement. Les changements faits dans l'interface sont conservés dans le navigateur de l'appareil utilisé.
 
 Pour partager tes changements avec les autres appareils :
 
 1. Dans l'onglet **Banque de lieux**, clique sur **Exporter CSV**.
 2. Dans GitHub, ouvre `public/lieux.csv` et remplace son contenu avec celui du fichier exporté (ou téléverse le fichier).
-3. Publie à nouveau le site sur Vercel.
-4. Dans le site, utilise **Restaurer la version GitHub** pour charger la banque publiée sur cet appareil.
+3. Le site pourra lire le nouveau CSV directement depuis GitHub. Sur un appareil qui avait déjà une banque locale, utilise **Restaurer la version GitHub** pour récupérer la version publiée. Aucun redéploiement du site n'est nécessaire pour une simple modification de la banque.
 
 Tu peux aussi importer un CSV depuis l'interface. L'importation remplace la banque locale de cet appareil.
 
