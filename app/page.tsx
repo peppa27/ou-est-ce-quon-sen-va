@@ -18,7 +18,7 @@ function parseCsv(source: string): Word[] {
   let row: string[] = [];
   let field = "";
   let quoted = false;
-  const csv = source.replace(/^\\uFEFF/, "");
+  const csv = source.replace(/^\uFEFF/, "");
 
   for (let i = 0; i < csv.length; i++) {
     const char = csv[i];
@@ -36,12 +36,12 @@ function parseCsv(source: string): Word[] {
     } else if (char === ",") {
       row.push(field);
       field = "";
-    } else if (char === "\\n") {
+    } else if (char === "\n") {
       row.push(field);
       if (row.some((value) => value.trim() !== "")) rows.push(row);
       row = [];
       field = "";
-    } else if (char !== "\\r") {
+    } else if (char !== "\r") {
       field += char;
     }
   }
@@ -75,17 +75,16 @@ function wordsToCsv(words: Word[]): string {
   return [
     ["id", "name", "category", "difficulty"].join(","),
     ...words.map((word) => [word.id, word.name, word.category, word.difficulty].map(escape).join(",")),
-  ].join("\\n") + "\\n";
+  ].join("\n") + "\n";
 }
 
 const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);
 
-const STORAGE_WORDS = "ouest_words_v2";
-const STORAGE_SETTINGS = "ouest_settings_v1";
-const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);
 
 export default function Home() {
-  const [words,setWords] = useState<Word[]>([]);\n  const [wordsReady,setWordsReady] = useState(false);\n  const [settingsReady,setSettingsReady] = useState(false);
+  const [words,setWords] = useState<Word[]>([]);
+  const [wordsReady,setWordsReady] = useState(false);
+  const [settingsReady,setSettingsReady] = useState(false);
   const [settings,setSettings] = useState<Settings>({teamA:"Équipe A",teamB:"Équipe B",seconds:90});
   const [tab,setTab] = useState<"jeu"|"banque">("jeu");
   const [started,setStarted] = useState(false);
@@ -104,9 +103,44 @@ export default function Home() {
   const [hideFiction,setHideFiction] = useState(false);
   const interval = useRef<ReturnType<typeof setInterval>|null>(null);
 
-  useEffect(()=>{ const raw=localStorage.getItem(STORAGE_WORDS); if(raw){try{setWords(JSON.parse(raw));}catch{}} const s=localStorage.getItem(STORAGE_SETTINGS);if(s){try{setSettings(JSON.parse(s));}catch{}} },[]);
-  useEffect(()=>{localStorage.setItem(STORAGE_WORDS,JSON.stringify(words));},[words]);
-  useEffect(()=>{localStorage.setItem(STORAGE_SETTINGS,JSON.stringify(settings));},[settings]);
+  useEffect(() => {
+    const savedSettings = localStorage.getItem(STORAGE_SETTINGS);
+    if (savedSettings) {
+      try { setSettings(JSON.parse(savedSettings)); } catch { /* Ignore invalid local settings. */ }
+    }
+    setSettingsReady(true);
+
+    const loadWords = async () => {
+      const savedWords = localStorage.getItem(STORAGE_WORDS);
+      if (savedWords) {
+        try {
+          const parsed = JSON.parse(savedWords);
+          if (Array.isArray(parsed)) {
+            setWords(parsed);
+            setWordsReady(true);
+            return;
+          }
+        } catch { /* Fall through to the published CSV. */ }
+      }
+      try {
+        const response = await fetch(CSV_PATH, { cache: "no-store" });
+        if (!response.ok) throw new Error("Impossible de charger le fichier CSV.");
+        setWords(parseCsv(await response.text()));
+      } catch (error) {
+        console.error(error);
+        alert("La banque de lieux n’a pas pu être chargée. Vérifie ta connexion Internet.");
+      } finally {
+        setWordsReady(true);
+      }
+    };
+    void loadWords();
+  }, []);
+  useEffect(() => {
+    if (wordsReady) localStorage.setItem(STORAGE_WORDS, JSON.stringify(words));
+  }, [words, wordsReady]);
+  useEffect(() => {
+    if (settingsReady) localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+  }, [settings, settingsReady]);
   useEffect(()=>{if(running&&remaining>0){interval.current=setInterval(()=>setRemaining(v=>Math.max(0,v-1)),1000);return()=>{if(interval.current)clearInterval(interval.current)}} if(remaining===0)setRunning(false);return()=>{if(interval.current)clearInterval(interval.current)}},[running,remaining]);
   const current=roundWords[index];
   const minutes=String(Math.floor(remaining/60)).padStart(2,"0");
@@ -120,7 +154,7 @@ export default function Home() {
   const editWord=(word:Word)=>{setEditingId(word.id);setNewName(word.name);setNewCategory(word.category);setNewDifficulty(word.difficulty)};
   const cancelEdit=()=>{setEditingId(null);setNewName("");setNewCategory("Québec");setNewDifficulty("Moyen")};
   const exportCsv = () => {
-    const blob = new Blob(["\\uFEFF", wordsToCsv(words)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF", wordsToCsv(words)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
