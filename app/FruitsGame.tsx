@@ -12,26 +12,26 @@ type Round = Card & { options: string[] };
 type Phase = "touch" | "discussion" | "answerA" | "answerB" | "reveal" | "finished";
 
 const CARDS: Card[] = [
-  { id: "radis", target: "Radis rouge", decoys: ["Radis noir rond", "Radis pastèque", "Mini-navet", "Petite betterave Chioggia"] },
-  { id: "gingembre", target: "Gingembre frais", decoys: ["Galanga", "Curcuma frais", "Raifort frais", "Racine de krachai"] },
-  { id: "patate", target: "Pomme de terre blanche (patate)", decoys: ["Igname blanc", "Manioc", "Petit eddo", "Topinambour"] },
+  { id: "radis", target: "Radis", decoys: ["Radis noir rond", "Radis pastèque", "Mini-navet", "Petite betterave Chioggia"] },
+  { id: "gingembre", target: "Gingembre", decoys: ["Galanga", "Curcuma frais", "Raifort frais", "Racine de krachai"] },
+  { id: "patate", target: "Patate (pomme de terre blanche)", decoys: ["Igname blanc", "Manioc", "Petit eddo", "Topinambour"] },
   { id: "patate-douce", target: "Patate douce orange", decoys: ["Patate douce blanche", "Patate douce violette", "Igname", "Pomme de terre Russet"] },
-  { id: "oignon", target: "Oignon jaune", decoys: ["Oignon blanc", "Oignon rouge", "Oignon doux Vidalia", "Grosse échalote"] },
+  { id: "oignon", target: "Oignon", decoys: ["Oignon blanc", "Oignon rouge", "Oignon doux Vidalia", "Grosse échalote"] },
   { id: "clementine", target: "Clémentine", decoys: ["Mandarine Satsuma", "Tangerine", "Mandarine Murcott", "Tangelo"] },
   { id: "chataigne", target: "Châtaigne Jumbo", decoys: ["Marron comestible", "Noix de macadamia", "Noix du Brésil", "Grosse noisette"] },
   { id: "raifort", target: "Raifort", decoys: ["Radis daikon", "Radis noir long", "Panais", "Racine de persil"] },
   { id: "rutabaga", target: "Rutabaga", decoys: ["Navet boule", "Chou-rave", "Céleri-rave", "Jicama"] },
   { id: "pomme-spartan", target: "Pomme Spartan", decoys: ["Pomme Empire", "Pomme McIntosh", "Pomme Cortland", "Pomme Gala"] },
-  { id: "lime", target: "Lime verte", decoys: ["Lime Key", "Calamondin", "Limette douce", "Mandarine verte"] },
-  { id: "citron", target: "Citron jaune", decoys: ["Citron Meyer", "Yuzu", "Cédrat", "Grosse lime jaune"] },
+  { id: "lime", target: "Lime", decoys: ["Lime Key", "Calamondin", "Limette douce", "Mandarine verte"] },
+  { id: "citron", target: "Citron", decoys: ["Citron Meyer", "Yuzu", "Cédrat", "Grosse lime jaune"] },
   { id: "pamplemousse", target: "Pamplemousse", decoys: ["Pomelo", "Oroblanco", "Tangelo", "Grosse orange Navel"] },
   { id: "eddo", target: "Eddo", decoys: ["Petit taro", "Malanga", "Yautia", "Petit igname blanc"] },
-  { id: "orange", target: "Orange à jus (Valencia)", decoys: ["Orange Navel", "Orange Cara Cara", "Orange sanguine", "Orange Tarocco"] },
-  { id: "banane", target: "Banane jaune (Cavendish)", decoys: ["Banane Lady Finger", "Banane Manzano", "Banane Burro", "Banane rouge"] },
-  { id: "plantain", target: "Banane plantain verte", decoys: ["Banane Cavendish verte", "Banane à cuire Bluggoe", "Banane Burro verte", "Banane plantain mûre"] },
+  { id: "orange", target: "Orange à jus", decoys: ["Orange Navel", "Orange Cara Cara", "Orange sanguine", "Orange Tarocco"] },
+  { id: "banane", target: "Banane", decoys: ["Banane Lady Finger", "Banane Manzano", "Banane Burro", "Banane rouge"] },
+  { id: "plantain", target: "Banane plantain", decoys: ["Banane Cavendish verte", "Banane à cuire Bluggoe", "Banane Burro verte", "Banane plantain mûre"] },
   { id: "celeri-rave", target: "Céleri-rave", decoys: ["Navet blanc", "Rutabaga", "Chou-rave", "Jicama"] },
   { id: "abricot", target: "Abricot", decoys: ["Mirabelle", "Prune Reine-Claude", "Petite pêche", "Nectarine"] },
-  { id: "passion", target: "Fruit de la passion violet", decoys: ["Grenadille douce", "Fruit de la passion jaune", "Feijoa", "Tamarillo"] },
+  { id: "passion", target: "Fruit de la passion", decoys: ["Grenadille douce", "Fruit de la passion jaune", "Feijoa", "Tamarillo"] },
 ];
 
 const shuffle = <T,>(items: T[]): T[] => [...items].sort(() => Math.random() - 0.5);
@@ -213,7 +213,7 @@ export default function FruitsGame() {
             <div className="fruit-powers">
               <div className="fruit-section-title"><h3>Pouvoirs facultatifs</h3><span className="count">À utiliser avec parcimonie</span></div>
               {POWER_RULES.map((power) => <div className="fruit-power" key={power.name}><strong>{power.name}</strong><p>{power.description}</p></div>)}
-              <p className="hint">Suggestion : chaque équipe reçoit un jeton de pouvoir par partie. Le pouvoir choisi doit être annoncé avant la délibération; les deux équipes peuvent choisir le même pouvoir.</p>
+              <p className="hint">Suggestion : chaque équipe reçoit un jeton de pouvoir par partie. Le pouvoir doit être annoncé avant le passage de l’aliment (sauf la question au maître, qui se joue après les passages). Les deux équipes ont accès aux mêmes pouvoirs.</p>
             </div>
             <button className="btn primary wide" onClick={startGame}>Mélanger les fiches et commencer →</button>
           </div>
