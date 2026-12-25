@@ -99,6 +99,8 @@ export default function FruitsGame() {
   const [newKind, setNewKind] = useState<"Fruit" | "Légume">("Fruit");
   const [newFamily, setNewFamily] = useState("");
   const [showBank, setShowBank] = useState(false);
+  const [hostKeyVisible, setHostKeyVisible] = useState(false);
+  const [showDuelHostItem, setShowDuelHostItem] = useState(false);
 
   useEffect(() => {
     try {
@@ -136,6 +138,8 @@ export default function FruitsGame() {
     setDuelRevealed(false);
     setDuelFinished(false);
     setDuelScores([0, 0]);
+    setHostKeyVisible(false);
+    setShowDuelHostItem(false);
   };
 
   const addProduce = () => {
@@ -193,6 +197,7 @@ export default function FruitsGame() {
     }
     setRoundIndex((index) => index + 1);
     setDuelRevealed(false);
+    setShowDuelHostItem(false);
     setAnswersA({});
     setAnswersB({});
   };
@@ -266,7 +271,9 @@ export default function FruitsGame() {
             <div><div className="small-label">TOURNÉE DES SACS</div><h3>Grille de réponses</h3></div>
             <span className="count">{game.items.length} sacs</span>
           </div>
-          <div className="fruit-notice"><strong>Animateur :</strong> le corrigé est caché. Place les vrais items dans les sacs selon ton tirage, puis fais circuler les sacs entre les équipes. Gardez cette page visible uniquement pour les choix de réponses.</div>
+          <div className="fruit-notice"><strong>Animateur :</strong> le corrigé est caché. Utilise le bouton ci-dessous pour voir quel item placer dans chaque sac, puis masque le plan avant de faire circuler les sacs.</div>
+          <button className="btn secondary wide" onClick={() => setHostKeyVisible((value) => !value)}>{hostKeyVisible ? "Masquer le plan des sacs" : "Voir le plan des sacs (animateur seulement)"}</button>
+          {hostKeyVisible && <div className="fruit-host-key"><strong>Plan de préparation — ne pas montrer aux équipes</strong>{game.items.map((item, index) => <div key={item.id}><span>Sac {index + 1}</span><strong>{item.name}</strong></div>)}</div>}
           <div className="fruit-options"><strong>Banque de réponses et pièges</strong><div className="fruit-chip-list">{game.choices.map((choice) => <span className={choice === NO_MATCH ? "fruit-chip decoy" : "fruit-chip"} key={choice}>{choice}</span>)}</div><small>Les choix sont mélangés. Les variétés proches sont volontairement incluses comme pièges.</small></div>
 
           <div className="fruit-team-grid">
@@ -305,7 +312,7 @@ export default function FruitsGame() {
                 {game.items.map((item,index) => (
                   <div className="fruit-key-row" key={item.id}>
                     <span>Sac {index + 1}</span><strong>{item.name}</strong>
-                    <small>{answersA[item.id] === item.name ? "✓" : "Équipe 1 : " + (answersA[item.id] || "—")} · {answersB[item.id] === item.name ? "✓" : "Équipe 2 : " + (answersB[item.id] || "—")}</small>
+                    <small>{teamA} : {answersA[item.id] === item.name ? "✓" : (answersA[item.id] || "—")} · {teamB} : {answersB[item.id] === item.name ? "✓" : (answersB[item.id] || "—")}</small>
                   </div>
                 ))}
               </div>
@@ -321,7 +328,9 @@ export default function FruitsGame() {
             <div><div className="small-label">DUEL TACTILE</div><h3>Manche {roundIndex + 1} / {game.items.length}</h3></div>
             <div className="fruit-duel-score">{duelScores[0]} – {duelScores[1]}</div>
           </div>
-          <div className="fruit-notice"><strong>Animateur :</strong> place l’item de la manche dans un sac opaque ou derrière un écran. Les deux joueurs le touchent à tour de rôle sans le voir. Ils retournent à leur équipe et choisissent une réponse.</div>
+          <div className="fruit-notice"><strong>Animateur :</strong> utilise le bouton pour voir l’item à préparer, puis masque-le avant que les joueurs touchent l’objet. Les deux joueurs le touchent à tour de rôle sans le voir et retournent à leur équipe pour choisir une réponse.</div>
+          <button className="btn secondary wide" onClick={() => setShowDuelHostItem((value) => !value)}>{showDuelHostItem ? "Masquer l’item (animateur)" : "Voir l’item à préparer (animateur seulement)"}</button>
+          {showDuelHostItem && <div className="fruit-host-key"><strong>À placer pour cette manche — ne pas montrer aux joueurs</strong><div><span>Manche {roundIndex + 1}</span><strong>{game.items[roundIndex].name}</strong></div></div>}
           <div className="fruit-options"><strong>Choix possibles</strong><div className="fruit-chip-list">{game.choices.map((choice) => <span className={choice === NO_MATCH ? "fruit-chip decoy" : "fruit-chip"} key={choice}>{choice}</span>)}</div></div>
           <div className="fruit-team-grid">
             {[{name:teamA,key:"A" as const,answers:answersA},{name:teamB,key:"B" as const,answers:answersB}].map((team) => (
