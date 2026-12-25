@@ -136,3 +136,27 @@
  .fruit-touch-card h3{font-size:22px}
  .fruit-discussion-timer{font-size:46px}
 }
+
+/* Mandatory rotating nose-fine and team joker arsenal */
+.fruit-nose-badge{margin:12px 0;padding:11px 13px;border-radius:12px;background:#fff7e9;border:1px solid #f1dfb8;color:#80602c;font-size:12px;line-height:1.5;font-weight:700}
+.fruit-arsenal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.fruit-arsenal-team{border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.fruit-arsenal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.fruit-arsenal-head strong{font:700 15px 'Space Grotesk'}
+.fruit-arsenal-head span{font-size:10px;color:var(--muted);white-space:nowrap}
+.fruit-arsenal-row{border-top:1px solid var(--line);padding:11px 0;display:flex;flex-direction:column;gap:8px}
+.fruit-arsenal-info strong{display:block;font-size:12px}
+.fruit-arsenal-info small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:4px}
+.fruit-arsenal-row select{font-size:12px;padding:9px 10px}
+.fruit-arsenal-row .btn{width:100%;padding:10px 12px;font-size:12px}
+.fruit-joker-active{margin:14px 0;padding:18px;border-radius:16px;background:#fff7e9;border:1px solid #efdfba;text-align:center}
+.fruit-joker-active>strong{display:block;font:700 18px 'Space Grotesk';margin:7px 0}
+.fruit-joker-timer{font:700 48px 'Space Grotesk';color:#8a6429}
+.fruit-joker-active p{font-size:12px;color:#806b4c;margin:0}
+.fruit-joker-notices{border:1px dashed #d7dfd3;border-radius:13px;padding:12px;margin:12px 0;background:#fbfcf9}
+.fruit-joker-notices>strong{display:block;font:700 13px 'Space Grotesk';margin-bottom:8px}
+.fruit-joker-notices>div{font-size:11px;line-height:1.5;color:var(--muted);padding:5px 0}
+@media(max-width:600px){
+ .fruit-arsenal{grid-template-columns:1fr}
+ .fruit-arsenal-team{padding:12px}
+}
