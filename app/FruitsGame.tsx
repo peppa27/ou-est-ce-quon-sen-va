@@ -200,6 +200,7 @@ export default function FruitsGame() {
     setHostAnswerVisible(false);
     setSelectedA("");
     setSelectedB("");
+    setJokerNotices([]);
   };
 
   const reset = () => {
