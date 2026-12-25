@@ -102,3 +102,8 @@
   .fruit-key-row>small{grid-column:2}
   .fruit-score{flex-direction:column;align-items:flex-start}
 }
+
+.fruit-host-key{border:1px dashed #cbd8c7;border-radius:14px;background:#f6faf3;padding:14px;margin:12px 0}
+.fruit-host-key>strong{display:block;font-size:12px;color:#526d57;margin-bottom:9px}
+.fruit-host-key>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e1eadd;font-size:13px}
+.fruit-host-key span{color:var(--muted);font-weight:700}
