@@ -201,14 +201,16 @@ export default function FruitsGame() {
           </p>
         </div>
         <div className="fruit-power">
-          <strong>✂️ Élimination</strong>
+          <strong>👃 Tout au nez</strong>
           <p>
-            L'animateur indique discrètement au porte-parole un des quatre mauvais choix à écarter.
+            L'équipe adverse entière est affectée à la prochaine manche : ses cinq joueurs peuvent
+            sentir l'aliment et décrire son odeur, mais aucun ne peut le toucher. Cette contrainte
+            remplace leur passage habituel de toucher; le Nez fin de l'autre équipe conserve son rôle normal.
+            Le joker doit être annoncé pendant la consultation et ne dure qu'une manche.
           </p>
         </div>
         <p className="hint">
-          Le Nez fin est un rôle obligatoire, pas un joker. Chaque équipe possède son propre
-          exemplaire des trois jokers pour toute la partie.
+          Le Nez fin est un rôle obligatoire, pas un joker. Chaque équipe possède ses trois jokers pour toute la partie; chacun peut être utilisé une seule fois. « Tout au nez » affecte l’équipe adverse à la manche suivante.
         </p>
       </div>
 
