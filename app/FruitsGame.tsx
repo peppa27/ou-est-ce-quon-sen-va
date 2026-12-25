@@ -339,7 +339,7 @@ export default function FruitsGame() {
                         <div className="fruit-arsenal-row" key={joker.id}>
                           <div className="fruit-arsenal-info"><strong>{joker.icon} {joker.name}</strong><small>{used ? "Déjà utilisé" : joker.description}</small></div>
                           {joker.id === "second-touch" && !used && (
-                            <select aria-label={"Joueur choisi pour le deuxième toucher de " + entry.name} value={entry.player} onChange={(event) => entry.setPlayer(event.target.value)}>
+                            <select aria-label={"Joueur choisi pour le deuxième toucher de " + entry.name} value={Number(entry.player) === noseFinePlayer ? String((noseFinePlayer % 5) + 1) : entry.player} onChange={(event) => entry.setPlayer(event.target.value)}>
                               {[1,2,3,4,5].filter((player) => player !== noseFinePlayer).map((player) => <option key={player} value={String(player)}>Joueur {player}</option>)}
                             </select>
                           )}
