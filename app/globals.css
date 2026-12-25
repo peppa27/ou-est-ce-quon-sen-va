@@ -35,3 +35,70 @@
 .answer-reveal p{margin:0;color:var(--muted);font-size:14px}
 .pictionary-card{min-height:195px}
 @media(max-width:520px){.player-grid{grid-template-columns:1fr 1fr;gap:0 8px}.private-card{padding:22px 16px}.tab{padding:10px 12px;font-size:12px}}
+
+
+/* Fruit and vegetable party game */
+.fruit-game{padding:22px}
+.fruit-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}
+.fruit-heading h2{margin:6px 0 8px;font:700 28px 'Space Grotesk'}
+.fruit-heading .hint{max-width:500px;margin:0}
+.fruit-mark{width:62px;height:62px;border-radius:18px;background:#eff5e9;display:grid;place-items:center;font-size:34px;flex:0 0 auto}
+.fruit-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 22px}
+.fruit-mode{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);border-radius:15px;background:#fbfcf9;padding:16px;color:var(--ink)}
+.fruit-mode strong{font:700 15px 'Space Grotesk'}
+.fruit-mode span{font-size:12px;line-height:1.5;color:var(--muted)}
+.fruit-mode.selected{border:2px solid #6d9278;background:#f4faf4;padding:15px}
+.fruit-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.fruit-section-title h3,.fruit-bank h3,.fruit-rules h3{font:700 19px 'Space Grotesk';margin:4px 0}
+.fruit-notice{padding:13px 15px;border-radius:13px;background:#f1f6ed;color:#48624d;font-size:13px;line-height:1.6;margin:14px 0}
+.fruit-rules{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.fruit-rules p{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0}
+.fruit-options{border:1px solid var(--line);background:#fbfcf9;border-radius:15px;padding:15px;margin:16px 0}
+.fruit-options>strong{font:700 14px 'Space Grotesk'}
+.fruit-options>small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:10px}
+.fruit-chip-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.fruit-chip{border:1px solid #e1e8dc;border-radius:999px;background:#fff;padding:7px 10px;font-size:12px;color:var(--ink)}
+.fruit-chip.decoy{border-style:dashed;color:#7b6756;background:#fffaf4}
+.fruit-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0}
+.fruit-team-sheet{border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.fruit-team-sheet h4{font:700 16px 'Space Grotesk';margin:0 0 12px}
+.fruit-answer-row{display:grid;grid-template-columns:55px minmax(0,1fr);align-items:center;gap:7px;margin:8px 0}
+.fruit-answer-row label{font-size:12px;font-weight:700;color:var(--muted)}
+.fruit-answer-row select,.fruit-team-sheet>select{font-size:12px;padding:10px 8px;min-width:0}
+.fruit-score-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.fruit-score{border-radius:15px;background:#f1f6ed;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fruit-score span{font-size:13px;font-weight:700}
+.fruit-score strong{font:700 22px 'Space Grotesk'}
+.fruit-answer-key{border:1px solid var(--line);border-radius:15px;padding:15px;margin:16px 0}
+.fruit-answer-key h4{font:700 16px 'Space Grotesk';margin:0 0 10px}
+.fruit-key-row{display:grid;grid-template-columns:55px minmax(90px,1fr) minmax(110px,1.2fr);align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}
+.fruit-key-row>span,.fruit-key-row>small{font-size:11px;color:var(--muted)}
+.fruit-key-row>strong{font-size:13px}
+.fruit-duel-score{font:700 22px 'Space Grotesk';background:#eff5e9;padding:8px 13px;border-radius:12px}
+.fruit-duel-reveal{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:var(--green);color:white;padding:22px;border-radius:18px;margin:17px 0}
+.fruit-duel-reveal span{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#c7d8c9}
+.fruit-duel-reveal strong{font:700 30px 'Space Grotesk'}
+.fruit-duel-reveal small{font-size:12px;color:#e0e9df;line-height:1.5}
+.fruit-final{text-align:center;border:1px solid var(--line);border-radius:17px;padding:24px;margin:18px 0;background:#f6f8f3}
+.fruit-final h3{font:700 24px 'Space Grotesk';margin:10px 0}
+.fruit-final p{color:var(--muted);margin:0 0 18px}
+.fruit-exit{margin-top:10px}
+.fruit-bank-toggle{margin-top:24px}
+.fruit-bank{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.fruit-bank>p{margin:8px 0 16px}
+.fruit-bank-list{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.fruit-bank-list h4{font:700 15px 'Space Grotesk';margin:0 0 9px}
+.fruit-bank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.fruit-bank-row span{min-width:0}
+.fruit-bank-row strong,.fruit-bank-row small{display:block}
+.fruit-bank-row strong{font-size:12px}
+.fruit-bank-row small{color:var(--muted);font-size:10px}
+.fruit-bank-row button{border:0;border-radius:8px;background:#fff0ed;color:var(--red);padding:7px 8px;font-size:10px;font-weight:700}
+@media(max-width:600px){
+  .fruit-game{padding:17px}
+  .fruit-heading h2{font-size:24px}
+  .fruit-modes,.fruit-team-grid,.fruit-bank-list{grid-template-columns:1fr}
+  .fruit-key-row{grid-template-columns:48px minmax(80px,1fr)}
+  .fruit-key-row>small{grid-column:2}
+  .fruit-score{flex-direction:column;align-items:flex-start}
+}
