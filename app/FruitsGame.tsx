@@ -76,16 +76,12 @@ export default function FruitsGame() {
 
   useEffect(() => {
     if (!timerRunning || remaining <= 0) return;
-    const timer = window.setInterval(() => {
-      setRemaining((value) => {
-        if (value <= 1) {
-          setTimerRunning(false);
-          return 0;
-        }
-        return value - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
+    const timer = window.setTimeout(() => setRemaining((value) => Math.max(value - 1, 0)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [timerRunning, remaining]);
+
+  useEffect(() => {
+    if (timerRunning && remaining === 0) setTimerRunning(false);
   }, [timerRunning, remaining]);
 
   const startGame = () => {
