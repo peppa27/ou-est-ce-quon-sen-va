@@ -160,3 +160,11 @@
  .fruit-arsenal{grid-template-columns:1fr}
  .fruit-arsenal-team{padding:12px}
 }
+
+
+/* Pictionary multi-category filters */
+.pictionary-category-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pictionary-category-option{display:inline-flex!important;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:#fbfcf9;color:var(--ink)!important;font-size:13px!important;font-weight:700;cursor:pointer}
+.pictionary-category-option input{width:16px;height:16px;margin:0;accent-color:var(--green);flex:0 0 auto}
+.pictionary-category-option:has(input:checked){background:#f0f7ef;border-color:#a6c0a5}
+@media(max-width:520px){.pictionary-category-option{font-size:12px!important;padding:8px 10px}}
