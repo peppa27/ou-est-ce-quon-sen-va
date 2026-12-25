@@ -72,7 +72,7 @@ function buildGame(bank: Produce[], mode: Mode, count: number): Game | null {
   const decoys = items.flatMap((item) =>
     shuffle(bank.filter((candidate) => candidate.family === item.family && !correctIds.has(candidate.id))).slice(0, 2)
   );
-  const choices = [...new Set([...items.map((item) => item.name), ...decoys.map((item) => item.name)])];
+  const choices = Array.from(new Set([...items.map((item) => item.name), ...decoys.map((item) => item.name)]));
   return { mode, items, choices: [...shuffle(choices), NO_MATCH] };
 }
 
