@@ -107,3 +107,32 @@
 .fruit-host-key>strong{display:block;font-size:12px;color:#526d57;margin-bottom:9px}
 .fruit-host-key>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e1eadd;font-size:13px}
 .fruit-host-key span{color:var(--muted);font-weight:700}
+
+/* Updated single-item blind tasting game */
+.fruit-rules ol{padding-left:22px;margin:10px 0 0}
+.fruit-rules li{font-size:13px;line-height:1.55;padding:4px 0;color:var(--muted)}
+.fruit-powers{margin-top:20px}
+.fruit-power{border:1px solid var(--line);background:#fbfcf9;border-radius:13px;padding:12px 14px;margin:8px 0}
+.fruit-power strong{font:700 14px 'Space Grotesk'}
+.fruit-power p{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.fruit-bank-card{border-top:1px solid var(--line);padding:11px 0;display:flex;flex-direction:column;gap:5px}
+.fruit-bank-card strong{font-size:13px}
+.fruit-bank-card span{font-size:11px;line-height:1.5;color:var(--muted)}
+.fruit-touch-card{border:1px solid var(--line);background:#f7f9f5;border-radius:18px;padding:20px;margin:16px 0;text-align:center}
+.fruit-touch-card h3{font:700 25px 'Space Grotesk';margin:8px 0 3px}
+.fruit-touch-card p{margin:0;color:var(--muted);font-size:13px}
+.fruit-touch-timer{font:700 52px 'Space Grotesk';letter-spacing:-2px;margin:13px 0;color:var(--green)}
+.fruit-touch-timer.urgent{color:var(--red)}
+.fruit-touch-progress{height:8px;border-radius:99px;background:#e5eae2;overflow:hidden;margin:18px 0 7px}
+.fruit-touch-progress div{height:100%;background:#7fa386;transition:width .2s}
+.fruit-touch-card>small{color:var(--muted);font-size:11px}
+.fruit-discussion-timer{font:700 54px 'Space Grotesk';text-align:center;margin:18px 0;color:var(--green)}
+.fruit-choice-buttons{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.fruit-choice{width:100%;text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:13px 14px;font-weight:700;font-size:13px}
+.fruit-choice.selected{border:2px solid #6d9278;background:#f1f6ed;padding:12px 13px}
+.fruit-chip.correct{background:#f1f6ed;border-color:#8cae8b;color:#31553c;font-weight:800}
+@media(max-width:600px){
+ .fruit-touch-card{padding:17px 14px}
+ .fruit-touch-card h3{font-size:22px}
+ .fruit-discussion-timer{font-size:46px}
+}
