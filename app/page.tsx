@@ -18,7 +18,8 @@ const STORAGE_SETTINGS = "ouest_settings_v1";
 const PLACE_TYPES: PlaceType[] = ["Ville / village", "Pays / région", "Restaurant", "Parc / nature", "Attraction / loisir", "Monument / site historique", "Musée / culture", "Commerce", "Centre commercial", "Sport / aréna", "Hôtel", "Quartier / rue", "Lieu fictif", "Autre lieu"];
 const DIFFICULTIES: Difficulty[] = ["Facile", "Moyen", "Difficile", "Expert"];
 const PICTIONARY_STORAGE = "ouest_pictionary_v1";
-const PICTIONARY_CATEGORIES = ["Objets", "Actions", "Situations", "Concepts abstraits"];
+const PICTIONARY_CATEGORIES = ["Objets", "Actions", "Situations", "Concepts abstraits", "Noël"];
+const PICTIONARY_EXPANSION_KEY = "ouest_pictionary_expanded_v2";
 const PICTIONARY_DIFFICULTIES: PictionaryDifficulty[] = ["Facile", "Intermédiaire", "Difficile"];
 const INITIAL_PICTIONARY_WORDS: PictionaryWord[] = [
   ["Bonhomme de neige","Objets","Facile"],["Montagne russe","Objets","Facile"],["Barbecue","Objets","Facile"],["Dentiste","Situations","Facile"],
@@ -34,6 +35,40 @@ const INITIAL_PICTIONARY_WORDS: PictionaryWord[] = [
   ["Un embouteillage","Situations","Intermédiaire"],["Un secret","Concepts abstraits","Intermédiaire"],["Un volcan en éruption","Situations","Intermédiaire"],["Un fantôme","Objets","Facile"],
   ["Une demande en mariage","Situations","Intermédiaire"],["Un examen surprise","Situations","Intermédiaire"],["Un déménagement","Situations","Intermédiaire"],["La procrastination","Concepts abstraits","Difficile"]
 ].map(([word,category,difficulty], index) => ({id:`pictionary-${index+1}`,word,category,difficulty: difficulty as PictionaryDifficulty}));
+
+const EXTRA_PICTIONARY_WORDS: PictionaryWord[] = [
+  ["Boussole","Objets","Facile"],["Brouette","Objets","Facile"],["Extincteur","Objets","Facile"],
+  ["Télescope","Objets","Moyen"],["Cactus","Objets","Facile"],["Valise à roulettes","Objets","Facile"],
+  ["Machine à espresso","Objets","Moyen"],["Tondeuse","Objets","Facile"],["Skateboard","Objets","Facile"],
+  ["Loupe","Objets","Facile"],["Distributeur automatique","Objets","Moyen"],["Hamac","Objets","Facile"],
+  ["Jongler","Actions","Moyen"],["Patiner","Actions","Facile"],["Escalader une montagne","Actions","Moyen"],
+  ["Arroser les plantes","Actions","Facile"],["Pêcher sur un quai","Actions","Facile"],["Faire du camping","Actions","Facile"],
+  ["Emballer un cadeau","Actions","Facile"],["Marcher sur la lune","Actions","Moyen"],["Faire du cerf-volant","Actions","Facile"],
+  ["Ramer dans un canot","Actions","Facile"],["Faire du yoga","Actions","Facile"],["Construire un château de sable","Actions","Facile"],
+  ["Panne d'électricité","Situations","Facile"],["Perdre son téléphone","Situations","Facile"],["Être pris dans un ascenseur","Situations","Moyen"],
+  ["Un rendez-vous chez le dentiste","Situations","Facile"],["Un départ en vacances","Situations","Facile"],["Une chasse au trésor","Situations","Facile"],
+  ["Un dégât d'eau","Situations","Moyen"],["Un repas qui brûle","Situations","Facile"],["Rater le dernier autobus","Situations","Moyen"],
+  ["Se faire surprendre par la pluie","Situations","Facile"],["Nostalgie","Concepts abstraits","Moyen"],["Curiosité","Concepts abstraits","Facile"],
+  ["Fierté","Concepts abstraits","Facile"],["Panique","Concepts abstraits","Facile"],["Confusion","Concepts abstraits","Facile"],
+  ["La chance","Concepts abstraits","Facile"],["La tentation","Concepts abstraits","Moyen"],["L'impatience","Concepts abstraits","Moyen"],
+  ["La générosité","Concepts abstraits","Moyen"],["Le travail d'équipe","Concepts abstraits","Moyen"],
+  ["Père Noël","Noël","Facile"],["Renne au nez rouge","Noël","Facile"],["Couronne de Noël","Noël","Facile"],
+  ["Calendrier de l'Avent","Noël","Facile"],["Réveillon de Noël","Noël","Facile"],["Échange de cadeaux","Noël","Facile"],
+  ["Cheminée","Noël","Facile"],["Lait et biscuits pour le Père Noël","Noël","Facile"],["Lutin farceur","Noël","Facile"],
+  ["Boule de Noël","Noël","Facile"],["Étoile au sommet du sapin","Noël","Facile"],["Guirlande lumineuse","Noël","Facile"],
+  ["Guirlande de popcorn","Noël","Moyen"],["Casse-noisette","Noël","Moyen"],["Maison en pain d'épices","Noël","Moyen"],
+  ["Bonhomme en pain d'épices","Noël","Facile"],["Bataille de boules de neige","Noël","Facile"],["Flocon de neige","Noël","Facile"],
+  ["Boîte de chocolats","Noël","Facile"],["Poinsettia","Noël","Moyen"],["Crèche de Noël","Noël","Moyen"],
+  ["Chandail laid de Noël","Noël","Facile"],["Lettre au Père Noël","Noël","Facile"],["Bûche de Noël","Noël","Facile"],
+  ["Tourtière du réveillon","Noël","Moyen"],["Bas de Noël accroché à la cheminée","Noël","Facile"],["Père Noël coincé dans une cheminée","Noël","Difficile"],
+  ["Déballer un cadeau trop tôt","Noël","Moyen"],["Déneiger l'entrée le matin de Noël","Noël","Moyen"]
+].map(([word,category,difficulty], index) => ({
+  id: "pictionary-extra-" + (index+1),
+  word,
+  category,
+  difficulty: difficulty as PictionaryDifficulty
+}));
+
 const FAKE_ARTIST_CATEGORIES = ["Objets","Animaux","Noël","Personnages et célébrités","Lieux","Concepts"];
 const FAKE_ARTIST_PROMPTS: FakePrompt[] = [
   ...["Grille-pain","Toilette","Aspirateur","Trottinette","Parapluie","Machine à laver","Caddie","Baignoire"].map(word=>({word,category:"Objets"})),
@@ -137,16 +172,16 @@ export default function Home() {
   const [settingsReady,setSettingsReady] = useState(false);
   const [settings,setSettings] = useState<Settings>({teamA:"Équipe A",teamB:"Équipe B",seconds:90});
   const [tab,setTab] = useState<"jeu"|"banque"|"pictionary"|"fakeartist"|"fruits">("jeu");
-  const [pictionaryWords,setPictionaryWords] = useState<PictionaryWord[]>(INITIAL_PICTIONARY_WORDS);
+  const [pictionaryWords,setPictionaryWords] = useState<PictionaryWord[]>([...INITIAL_PICTIONARY_WORDS, ...EXTRA_PICTIONARY_WORDS]);
   const [pictionaryReady,setPictionaryReady] = useState(false);
-  const [pictionaryCategory,setPictionaryCategory] = useState("Toutes");
+  const [pictionaryCategories,setPictionaryCategories] = useState<string[]>(PICTIONARY_CATEGORIES);
   const [pictionaryDifficulty,setPictionaryDifficulty] = useState("Toutes");
   const [pictionaryCurrent,setPictionaryCurrent] = useState<PictionaryWord|null>(null);
   const [pictionaryUsed,setPictionaryUsed] = useState<string[]>([]);
   const [pictionaryNewWord,setPictionaryNewWord] = useState("");
   const [pictionaryNewCategory,setPictionaryNewCategory] = useState("Objets");
   const [pictionaryNewDifficulty,setPictionaryNewDifficulty] = useState<PictionaryDifficulty>("Facile");
-  const [faNames,setFaNames] = useState<string[]>(Array.from({length:9},(_,i)=>`Joueur ${i+1}`));
+  const [faNames,setFaNames] = useState<string[]>(["Richard","Justine","Anthony","Frederic","Alice","Martine","Jacob","Sylvain"]);
   const [faCategory,setFaCategory] = useState("Au hasard");
   const [faPhase,setFaPhase] = useState<"setup"|"reveal"|"drawing">("setup");
   const [faOrder,setFaOrder] = useState<number[]>([]);
@@ -172,13 +207,21 @@ export default function Home() {
   const interval = useRef<ReturnType<typeof setInterval>|null>(null);
 
   useEffect(() => {
+    let loadedWords = [...INITIAL_PICTIONARY_WORDS, ...EXTRA_PICTIONARY_WORDS];
     try {
       const savedPictionary = localStorage.getItem(PICTIONARY_STORAGE);
       if (savedPictionary) {
         const parsed = JSON.parse(savedPictionary);
-        if (Array.isArray(parsed)) setPictionaryWords(parsed);
+        if (Array.isArray(parsed)) {
+          const expanded = localStorage.getItem(PICTIONARY_EXPANSION_KEY) === "1";
+          loadedWords = expanded
+            ? parsed
+            : [...parsed, ...EXTRA_PICTIONARY_WORDS.filter(extra => !parsed.some((saved: PictionaryWord) => saved.id === extra.id))];
+        }
       }
+      localStorage.setItem(PICTIONARY_EXPANSION_KEY, "1");
     } catch { /* Keep the built-in word bank if local data is invalid. */ }
+    setPictionaryWords(loadedWords);
     setPictionaryReady(true);
   }, []);
   useEffect(() => {
@@ -225,7 +268,7 @@ export default function Home() {
   const minutes=String(Math.floor(remaining/60)).padStart(2,"0");
   const seconds=String(remaining%60).padStart(2,"0");
   const filteredWords=useMemo(()=>words.filter(w=>(filterType==="Tous"||w.type===filterType)&&(filterDifficulty==="Toutes"||w.difficulty===filterDifficulty)),[words,filterType,filterDifficulty]);
-  const filteredPictionaryWords=useMemo(()=>pictionaryWords.filter(w=>(pictionaryCategory==="Toutes"||w.category===pictionaryCategory)&&(pictionaryDifficulty==="Toutes"||w.difficulty===pictionaryDifficulty)),[pictionaryWords,pictionaryCategory,pictionaryDifficulty]);
+  const filteredPictionaryWords=useMemo(()=>pictionaryWords.filter(w=>pictionaryCategories.includes(w.category)&&(pictionaryDifficulty==="Toutes"||w.difficulty===pictionaryDifficulty)),[pictionaryWords,pictionaryCategories,pictionaryDifficulty]);
   const faCurrentPlayer = faOrder.length ? faNames[faOrder[faRevealIndex]] : "";
   const startGame=()=>{const pool=shuffle(words.filter(w=>!excludeFiction||w.type!=="Lieu fictif"));if(pool.length===0)return;setRoundWords(pool);setIndex(0);setScores([0,0]);setTurn(0);setRemaining(settings.seconds);setStarted(true);setRunning(false)};
   const nextCard=(point:boolean)=>{if(point)setScores(s=>s.map((v,i)=>i===turn?v+1:v));if(index+1>=roundWords.length){setRoundWords(shuffle(words));setIndex(0)}else setIndex(i=>i+1)};
@@ -270,6 +313,16 @@ export default function Home() {
     }
   };
   const removeWord=(id:string)=>{if(confirm("Retirer ce lieu de la banque?")){setWords(w=>w.filter(x=>x.id!==id));if(editingId===id)cancelEdit()}};
+  const togglePictionaryCategory=(category:string)=>{
+    setPictionaryCategories(current=>current.includes(category)?current.filter(item=>item!==category):[...current,category]);
+    setPictionaryCurrent(null);
+    setPictionaryUsed([]);
+  };
+  const selectAllPictionaryCategories=()=>{
+    setPictionaryCategories([...PICTIONARY_CATEGORIES]);
+    setPictionaryCurrent(null);
+    setPictionaryUsed([]);
+  };
   const drawPictionaryWord=()=>{
     const available=filteredPictionaryWords.filter(w=>!pictionaryUsed.includes(w.id));
     const pool=available.length?available:filteredPictionaryWords;
@@ -301,6 +354,21 @@ export default function Home() {
     setFaAnswerVisible(false);
     setFaPhase("reveal");
   };
+  const restartFakeArtistReveal=()=>{
+    if(!faPrompt)return;
+    if(!confirm("Recommencer toute la distribution avec un nouveau mot et de nouveaux rôles? Les cartes déjà vues ne seront plus valides."))return;
+    const promptPool=faCategory==="Au hasard"?FAKE_ARTIST_PROMPTS:FAKE_ARTIST_PROMPTS.filter(p=>p.category===faCategory);
+    const alternatives=promptPool.filter(p=>p.word!==faPrompt.word);
+    const pool=alternatives.length?alternatives:promptPool;
+    const prompt=pool[Math.floor(Math.random()*pool.length)];
+    setFaPrompt(prompt);
+    setFaFakeIndex(Math.floor(Math.random()*faNames.length));
+    setFaOrder(shuffle(faNames.map((_,i)=>i)));
+    setFaRevealIndex(0);
+    setFaCardVisible(false);
+    setFaAnswerVisible(false);
+    setFaPhase("reveal");
+  };
   const hideAndNextFaCard=()=>{
     setFaCardVisible(false);
     if(faRevealIndex+1>=faOrder.length){setFaPhase("drawing");}
@@ -326,11 +394,21 @@ export default function Home() {
     {tab==="pictionary"&&<section className="panel">
       <div className="sectionhead"><h2>Banque d’idées Pictionary</h2><span className="count">{pictionaryWords.length} mots</span></div>
       <p className="hint">Pioche un mot au hasard, ou explore la banque par catégorie et difficulté. Les mots que tu ajoutes restent enregistrés sur cet appareil.</p>
-      <div className="grid2">
-        <div className="field"><label>CATÉGORIE</label><select value={pictionaryCategory} onChange={e=>{setPictionaryCategory(e.target.value);setPictionaryCurrent(null);setPictionaryUsed([]);}}><option>Toutes</option>{PICTIONARY_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
-        <div className="field"><label>DIFFICULTÉ</label><select value={pictionaryDifficulty} onChange={e=>{setPictionaryDifficulty(e.target.value);setPictionaryCurrent(null);setPictionaryUsed([]);}}><option>Toutes</option>{PICTIONARY_DIFFICULTIES.map(d=><option key={d}>{d}</option>)}</select></div>
+      <div className="field">
+        <label>CATÉGORIES INCLUSES — DÉCOCHE CELLES À EXCLURE</label>
+        <div className="pictionary-category-filters">
+          {PICTIONARY_CATEGORIES.map(category=><label className="pictionary-category-option" key={category}>
+            <input type="checkbox" checked={pictionaryCategories.includes(category)} onChange={()=>togglePictionaryCategory(category)}/>
+            <span>{category}</span>
+          </label>)}
+        </div>
+        <div className="btnrow" style={{marginTop:8,alignItems:"center"}}>
+          <button className="btn secondary" onClick={selectAllPictionaryCategories}>Tout sélectionner</button>
+          <span className="hint">{pictionaryCategories.length} / {PICTIONARY_CATEGORIES.length} catégories incluses</span>
+        </div>
       </div>
-      <div className="notice">{filteredPictionaryWords.length} idées disponibles avec ces filtres. Les mots tirés ne reviennent pas avant que la pile filtrée soit épuisée.</div>
+      <div className="field"><label>DIFFICULTÉ</label><select value={pictionaryDifficulty} onChange={e=>{setPictionaryDifficulty(e.target.value);setPictionaryCurrent(null);setPictionaryUsed([]);}}><option>Toutes</option>{PICTIONARY_DIFFICULTIES.map(d=><option key={d}>{d}</option>)}</select></div>
+      <div className="notice">{filteredPictionaryWords.length} idées disponibles avec ces filtres. Les mots tirés ne reviennent pas avant que la pile filtrée soit épuisée.{pictionaryCategories.length===0?" Coche au moins une catégorie pour tirer un mot.":""}</div>
       <div className="wordcard pictionary-card">
         {pictionaryCurrent?<><div className="category">{pictionaryCurrent.category} · {pictionaryCurrent.difficulty}</div><h2>{pictionaryCurrent.word}</h2><p>Fais deviner en dessinant. Aucun mot, lettre ou chiffre.</p></>:<><div className="category">À TOI DE DESSINER</div><h2>Prêt à piger ?</h2><p>Le prochain mot apparaîtra ici.</p></>}
       </div>
@@ -361,6 +439,7 @@ export default function Home() {
       </>}
       {faPhase==="reveal"&&faPrompt&&<>
         <div className="reveal-progress"><div className="small-label">DISTRIBUTION DES RÔLES</div><strong>{faRevealIndex+1} / {faOrder.length}</strong><div className="progress"><div style={{width:`${((faRevealIndex+1)/faOrder.length)*100}%`}}/></div></div>
+        <button className="btn danger wide" style={{marginBottom:12}} onClick={restartFakeArtistReveal}>↻ Oups, recommencer avec un nouveau mot et redistribuer les rôles</button>
         {!faCardVisible?<div className="private-card">
           <div className="small-label">PASSE LE TÉLÉPHONE À</div><h2>{faCurrentPlayer}</h2>
           <p>Assure-toi que les autres ne regardent pas l’écran. Quand tu es seul à le voir, révèle ta carte.</p>
