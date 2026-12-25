@@ -2,398 +2,313 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Produce = {
+type Card = {
   id: string;
-  name: string;
-  kind: "Fruit" | "Légume";
-  family: string;
+  target: string;
+  decoys: string[];
 };
 
-type Mode = "sacs" | "duel";
-type Game = { mode: Mode; items: Produce[]; choices: string[] };
+type Round = Card & { options: string[] };
+type Phase = "touch" | "discussion" | "answerA" | "answerB" | "reveal" | "finished";
 
-const STORAGE_KEY = "ouest_fruits_bank_v1";
-const NO_MATCH = "Aucun de ces choix";
-
-const DEFAULT_BANK: Produce[] = [
-  { id: "orange-juice", name: "Orange à jus", kind: "Fruit", family: "Oranges" },
-  { id: "orange-blood", name: "Orange sanguine", kind: "Fruit", family: "Oranges" },
-  { id: "orange-navel", name: "Orange Navel", kind: "Fruit", family: "Oranges" },
-  { id: "mandarin", name: "Mandarine", kind: "Fruit", family: "Agrumes" },
-  { id: "clementine", name: "Clémentine", kind: "Fruit", family: "Agrumes" },
-  { id: "grapefruit", name: "Pamplemousse", kind: "Fruit", family: "Agrumes" },
-  { id: "lemon", name: "Citron", kind: "Fruit", family: "Agrumes" },
-  { id: "lime", name: "Lime", kind: "Fruit", family: "Agrumes" },
-  { id: "apple-gala", name: "Pomme Gala", kind: "Fruit", family: "Pommes" },
-  { id: "apple-honeycrisp", name: "Pomme Honeycrisp", kind: "Fruit", family: "Pommes" },
-  { id: "apple-granny", name: "Pomme Granny Smith", kind: "Fruit", family: "Pommes" },
-  { id: "pear", name: "Poire Bartlett", kind: "Fruit", family: "Poires" },
-  { id: "peach", name: "Pêche", kind: "Fruit", family: "Pêches et prunes" },
-  { id: "nectarine", name: "Nectarine", kind: "Fruit", family: "Pêches et prunes" },
-  { id: "plum", name: "Prune", kind: "Fruit", family: "Pêches et prunes" },
-  { id: "apricot", name: "Abricot", kind: "Fruit", family: "Pêches et prunes" },
-  { id: "banana", name: "Banane", kind: "Fruit", family: "Bananes" },
-  { id: "plantain", name: "Banane plantain", kind: "Fruit", family: "Bananes" },
-  { id: "kiwi", name: "Kiwi", kind: "Fruit", family: "Fruits à peau" },
-  { id: "avocado", name: "Avocat", kind: "Fruit", family: "Fruits à peau" },
-  { id: "mango", name: "Mangue", kind: "Fruit", family: "Fruits tropicaux" },
-  { id: "papaya", name: "Papaye", kind: "Fruit", family: "Fruits tropicaux" },
-  { id: "cantaloupe", name: "Cantaloup", kind: "Fruit", family: "Melons" },
-  { id: "honeydew", name: "Melon miel", kind: "Fruit", family: "Melons" },
-  { id: "zucchini", name: "Courgette verte", kind: "Légume", family: "Cucurbitacées" },
-  { id: "yellow-squash", name: "Courge jaune", kind: "Légume", family: "Cucurbitacées" },
-  { id: "cucumber", name: "Concombre", kind: "Légume", family: "Cucurbitacées" },
-  { id: "eggplant", name: "Aubergine", kind: "Légume", family: "Légumes allongés" },
-  { id: "sweet-pepper", name: "Poivron", kind: "Légume", family: "Légumes lisses" },
-  { id: "tomato", name: "Tomate", kind: "Légume", family: "Légumes lisses" },
-  { id: "potato", name: "Pomme de terre", kind: "Légume", family: "Tubercules" },
-  { id: "sweet-potato", name: "Patate douce", kind: "Légume", family: "Tubercules" },
-  { id: "yam", name: "Igname", kind: "Légume", family: "Tubercules" },
-  { id: "turnip", name: "Navet", kind: "Légume", family: "Racines" },
-  { id: "rutabaga", name: "Rutabaga", kind: "Légume", family: "Racines" },
-  { id: "radish", name: "Radis", kind: "Légume", family: "Racines" },
-  { id: "carrot", name: "Carotte", kind: "Légume", family: "Racines" },
-  { id: "parsnip", name: "Panais", kind: "Légume", family: "Racines" },
-  { id: "onion", name: "Oignon", kind: "Légume", family: "Bulbes" },
-  { id: "fennel", name: "Fenouil", kind: "Légume", family: "Bulbes" },
-  { id: "celeriac", name: "Céleri-rave", kind: "Légume", family: "Racines" },
-  { id: "red-cabbage", name: "Chou rouge", kind: "Légume", family: "Choux" },
-  { id: "green-cabbage", name: "Chou vert", kind: "Légume", family: "Choux" },
-  { id: "cauliflower", name: "Chou-fleur", kind: "Légume", family: "Choux" },
-  { id: "broccoli", name: "Brocoli", kind: "Légume", family: "Choux" },
+const CARDS: Card[] = [
+  { id: "radis", target: "Radis rouge", decoys: ["Radis noir rond", "Radis pastèque", "Mini-navet", "Petite betterave Chioggia"] },
+  { id: "gingembre", target: "Gingembre frais", decoys: ["Galanga", "Curcuma frais", "Raifort frais", "Racine de krachai"] },
+  { id: "patate", target: "Pomme de terre blanche (patate)", decoys: ["Igname blanc", "Manioc", "Petit eddo", "Topinambour"] },
+  { id: "patate-douce", target: "Patate douce orange", decoys: ["Patate douce blanche", "Patate douce violette", "Igname", "Pomme de terre Russet"] },
+  { id: "oignon", target: "Oignon jaune", decoys: ["Oignon blanc", "Oignon rouge", "Oignon doux Vidalia", "Grosse échalote"] },
+  { id: "clementine", target: "Clémentine", decoys: ["Mandarine Satsuma", "Tangerine", "Mandarine Murcott", "Tangelo"] },
+  { id: "chataigne", target: "Châtaigne Jumbo", decoys: ["Marron comestible", "Noix de macadamia", "Noix du Brésil", "Grosse noisette"] },
+  { id: "raifort", target: "Raifort", decoys: ["Radis daikon", "Radis noir long", "Panais", "Racine de persil"] },
+  { id: "rutabaga", target: "Rutabaga", decoys: ["Navet boule", "Chou-rave", "Céleri-rave", "Jicama"] },
+  { id: "pomme-spartan", target: "Pomme Spartan", decoys: ["Pomme Empire", "Pomme McIntosh", "Pomme Cortland", "Pomme Gala"] },
+  { id: "lime", target: "Lime verte", decoys: ["Lime Key", "Calamondin", "Limette douce", "Mandarine verte"] },
+  { id: "citron", target: "Citron jaune", decoys: ["Citron Meyer", "Yuzu", "Cédrat", "Grosse lime jaune"] },
+  { id: "pamplemousse", target: "Pamplemousse", decoys: ["Pomelo", "Oroblanco", "Tangelo", "Grosse orange Navel"] },
+  { id: "eddo", target: "Eddo", decoys: ["Petit taro", "Malanga", "Yautia", "Petit igname blanc"] },
+  { id: "orange", target: "Orange à jus (Valencia)", decoys: ["Orange Navel", "Orange Cara Cara", "Orange sanguine", "Orange Tarocco"] },
+  { id: "banane", target: "Banane jaune (Cavendish)", decoys: ["Banane Lady Finger", "Banane Manzano", "Banane Burro", "Banane rouge"] },
+  { id: "plantain", target: "Banane plantain verte", decoys: ["Banane Cavendish verte", "Banane à cuire Bluggoe", "Banane Burro verte", "Banane plantain mûre"] },
+  { id: "celeri-rave", target: "Céleri-rave", decoys: ["Navet blanc", "Rutabaga", "Chou-rave", "Jicama"] },
+  { id: "abricot", target: "Abricot", decoys: ["Mirabelle", "Prune Reine-Claude", "Petite pêche", "Nectarine"] },
+  { id: "passion", target: "Fruit de la passion violet", decoys: ["Grenadille douce", "Fruit de la passion jaune", "Feijoa", "Tamarillo"] },
 ];
 
 const shuffle = <T,>(items: T[]): T[] => [...items].sort(() => Math.random() - 0.5);
 
-function buildGame(bank: Produce[], mode: Mode, count: number): Game | null {
-  if (bank.length < count) return null;
-  const items = shuffle(bank).slice(0, count);
-  const correctIds = new Set(items.map((item) => item.id));
-  const decoys = items.flatMap((item) =>
-    shuffle(bank.filter((candidate) => candidate.family === item.family && !correctIds.has(candidate.id))).slice(0, 2)
-  );
-  const choices = Array.from(new Set([...items.map((item) => item.name), ...decoys.map((item) => item.name)]));
-  return { mode, items, choices: [...shuffle(choices), NO_MATCH] };
-}
-
-function scoreAnswers(items: Produce[], answers: Record<string, string>) {
-  return items.filter((item) => answers[item.id] === item.name).length;
-}
+const POWER_RULES = [
+  {
+    name: "Le nez fin",
+    description: "Une personne de l’équipe remplace son toucher par 5 secondes pour sentir le contenu du sac, sans le manipuler. Elle donne ensuite un seul indice.",
+  },
+  {
+    name: "Deuxième contact",
+    description: "Une personne de l’équipe peut retoucher le même aliment pendant 5 secondes après les dix passages, juste avant la délibération.",
+  },
+  {
+    name: "La question au maître",
+    description: "Après les dix passages, l’équipe pose une question à laquelle l’animateur répond uniquement par oui ou non. La question et la réponse sont entendues par les deux équipes.",
+  },
+];
 
 export default function FruitsGame() {
-  const [bank, setBank] = useState<Produce[]>(DEFAULT_BANK);
-  const [bankReady, setBankReady] = useState(false);
-  const [mode, setMode] = useState<Mode>("sacs");
-  const [count, setCount] = useState(8);
   const [teamA, setTeamA] = useState("Équipe 1");
   const [teamB, setTeamB] = useState("Équipe 2");
-  const [game, setGame] = useState<Game | null>(null);
-  const [answersA, setAnswersA] = useState<Record<string, string>>({});
-  const [answersB, setAnswersB] = useState<Record<string, string>>({});
-  const [revealed, setRevealed] = useState(false);
+  const [roundCount, setRoundCount] = useState(10);
+  const [rounds, setRounds] = useState<Round[]>([]);
   const [roundIndex, setRoundIndex] = useState(0);
-  const [duelRevealed, setDuelRevealed] = useState(false);
-  const [duelFinished, setDuelFinished] = useState(false);
-  const [duelScores, setDuelScores] = useState([0, 0]);
-  const [newName, setNewName] = useState("");
-  const [newKind, setNewKind] = useState<"Fruit" | "Légume">("Fruit");
-  const [newFamily, setNewFamily] = useState("");
+  const [phase, setPhase] = useState<Phase>("touch");
+  const [touchIndex, setTouchIndex] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [hostAnswerVisible, setHostAnswerVisible] = useState(false);
+  const [selectedA, setSelectedA] = useState("");
+  const [selectedB, setSelectedB] = useState("");
+  const [scores, setScores] = useState([0, 0]);
   const [showBank, setShowBank] = useState(false);
-  const [hostKeyVisible, setHostKeyVisible] = useState(false);
-  const [showDuelHostItem, setShowDuelHostItem] = useState(false);
+
+  const current = rounds[roundIndex];
+  const currentTeam = touchIndex % 2 === 0 ? teamA : teamB;
+  const currentPlayer = Math.floor(touchIndex / 2) + 1;
+  const timerLabel = String(remaining).padStart(2, "0");
+
+  const bankCount = useMemo(() => CARDS.length, []);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length) setBank(parsed);
-      }
-    } catch {
-      // Keep the built-in bank if saved data is unreadable.
-    }
-    setBankReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (bankReady) localStorage.setItem(STORAGE_KEY, JSON.stringify(bank));
-  }, [bank, bankReady]);
-
-  const families = useMemo(
-    () => Array.from(new Set(bank.map((item) => item.family))).sort((a, b) => a.localeCompare(b, "fr")),
-    [bank]
-  );
+    if (!timerRunning || remaining <= 0) return;
+    const timer = window.setInterval(() => {
+      setRemaining((value) => {
+        if (value <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return value - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [timerRunning, remaining]);
 
   const startGame = () => {
-    const next = buildGame(bank, mode, count);
-    if (!next) {
-      alert("Ajoute des fruits ou légumes à la banque avant de commencer.");
-      return;
-    }
-    setGame(next);
-    setAnswersA({});
-    setAnswersB({});
-    setRevealed(false);
+    const selected = shuffle(CARDS).slice(0, roundCount).map((card) => ({
+      ...card,
+      options: shuffle([card.target, ...card.decoys]),
+    }));
+    setRounds(selected);
     setRoundIndex(0);
-    setDuelRevealed(false);
-    setDuelFinished(false);
-    setDuelScores([0, 0]);
-    setHostKeyVisible(false);
-    setShowDuelHostItem(false);
+    setTouchIndex(0);
+    setPhase("touch");
+    setRemaining(0);
+    setTimerRunning(false);
+    setHostAnswerVisible(false);
+    setSelectedA("");
+    setSelectedB("");
+    setScores([0, 0]);
   };
 
-  const addProduce = () => {
-    const name = newName.trim();
-    const family = newFamily.trim();
-    if (!name || !family) return;
-    if (bank.some((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
-      alert("Cet item est déjà dans la banque.");
+  const startFiveSeconds = () => {
+    if (timerRunning) return;
+    setRemaining(5);
+    setTimerRunning(true);
+  };
+
+  const nextPerson = () => {
+    setTimerRunning(false);
+    setRemaining(0);
+    if (touchIndex >= 9) {
+      setPhase("discussion");
+      setRemaining(20);
+      setTimerRunning(true);
       return;
     }
-    setBank((items) => [...items, {
-      id: `produce-${Date.now()}`,
-      name,
-      kind: newKind,
-      family,
-    }]);
-    setNewName("");
-    setNewFamily("");
+    setTouchIndex((value) => value + 1);
   };
 
-  const removeProduce = (id: string) => {
-    if (confirm("Retirer cet item de la banque ?")) {
-      setBank((items) => items.filter((item) => item.id !== id));
-    }
+  const closeDiscussion = () => {
+    setTimerRunning(false);
+    setRemaining(0);
+    setPhase("answerA");
   };
 
-  const setTeamAnswer = (team: "A" | "B", itemId: string, value: string) => {
-    const setter = team === "A" ? setAnswersA : setAnswersB;
-    setter((current) => ({ ...current, [itemId]: value }));
+  const lockTeamA = () => {
+    if (!selectedA) return;
+    setPhase("answerB");
   };
 
-  const bagAvailableChoices = (team: "A" | "B", itemId: string) => {
-    const answers = team === "A" ? answersA : answersB;
-    const used = new Set(Object.entries(answers).filter(([id, value]) => id !== itemId && value && value !== NO_MATCH).map(([, value]) => value));
-    return game?.choices.filter((choice) => choice === NO_MATCH || choice === answers[itemId] || !used.has(choice)) ?? [];
-  };
-
-  const revealBagResults = () => setRevealed(true);
-
-  const revealDuelAnswer = () => {
-    if (!game || duelRevealed) return;
-    const item = game.items[roundIndex];
-    setDuelScores((scores) => [
-      scores[0] + (answersA[item.id] === item.name ? 1 : 0),
-      scores[1] + (answersB[item.id] === item.name ? 1 : 0),
+  const lockTeamB = () => {
+    if (!selectedB || !current) return;
+    setScores((value) => [
+      value[0] + (selectedA === current.target ? 1 : 0),
+      value[1] + (selectedB === current.target ? 1 : 0),
     ]);
-    setDuelRevealed(true);
+    setPhase("reveal");
   };
 
-  const nextDuelRound = () => {
-    if (!game) return;
-    if (roundIndex + 1 >= game.items.length) {
-      setDuelFinished(true);
+  const nextRound = () => {
+    if (roundIndex + 1 >= rounds.length) {
+      setPhase("finished");
       return;
     }
-    setRoundIndex((index) => index + 1);
-    setDuelRevealed(false);
-    setShowDuelHostItem(false);
-    setAnswersA({});
-    setAnswersB({});
+    setRoundIndex((value) => value + 1);
+    setTouchIndex(0);
+    setPhase("touch");
+    setRemaining(0);
+    setTimerRunning(false);
+    setHostAnswerVisible(false);
+    setSelectedA("");
+    setSelectedB("");
   };
 
-  const resetGame = () => {
-    setGame(null);
-    setAnswersA({});
-    setAnswersB({});
-    setRevealed(false);
-    setDuelFinished(false);
-    setDuelRevealed(false);
+  const reset = () => {
+    setRounds([]);
+    setPhase("touch");
+    setRoundIndex(0);
+    setTouchIndex(0);
+    setRemaining(0);
+    setTimerRunning(false);
+    setHostAnswerVisible(false);
+    setSelectedA("");
+    setSelectedB("");
+    setScores([0, 0]);
   };
+
+  const answerOptions = current?.options ?? [];
 
   return (
     <section className="panel fruit-game">
       <div className="fruit-heading">
         <div>
-          <div className="small-label">DÉFI À L’AVEUGLE</div>
+          <div className="small-label">DÉFI À L’AVEUGLE · 2 ÉQUIPES DE 5</div>
           <h2>Fruits &amp; légumes</h2>
-          <p className="hint">Touchez, comparez vos impressions et trouvez le bon item parmi des choix qui se ressemblent vraiment.</p>
+          <p className="hint">Dix passages, des indices entendus par tous et cinq réponses presque identiques. À vous de convaincre votre équipe… ou de bluffer l’autre.</p>
         </div>
         <div className="fruit-mark" aria-hidden="true">🥕</div>
       </div>
 
-      {!game && (
+      {rounds.length === 0 && (
         <>
-          <div className="fruit-modes">
-            <button className={mode === "sacs" ? "fruit-mode selected" : "fruit-mode"} onClick={() => setMode("sacs")}>
-              <strong>🎒 Tournée des sacs</strong>
-              <span>Les deux équipes touchent une série de sacs et remplissent leur grille en parallèle.</span>
-            </button>
-            <button className={mode === "duel" ? "fruit-mode selected" : "fruit-mode"} onClick={() => setMode("duel")}>
-              <strong>⚔️ Duel tactile</strong>
-              <span>Un joueur de chaque équipe touche le même item à chaque manche.</span>
-            </button>
-          </div>
-
           <div className="fruit-setup">
-            <div className="fruit-section-title"><h3>Préparer la partie</h3><span className="count">{bank.length} items dans la banque</span></div>
+            <div className="fruit-section-title"><h3>Préparer la partie</h3><span className="count">{bankCount} fiches disponibles</span></div>
             <div className="grid2">
               <div className="field"><label>ÉQUIPE 1</label><input value={teamA} onChange={(event) => setTeamA(event.target.value)} /></div>
               <div className="field"><label>ÉQUIPE 2</label><input value={teamB} onChange={(event) => setTeamB(event.target.value)} /></div>
             </div>
             <div className="field">
-              <label>NOMBRE DE SACS / MANCHES</label>
-              <select value={count} onChange={(event) => setCount(Number(event.target.value))}>
-                <option value={6}>6 items</option>
-                <option value={8}>8 items</option>
-                <option value={10}>10 items</option>
+              <label>NOMBRE DE MANCHES</label>
+              <select value={roundCount} onChange={(event) => setRoundCount(Number(event.target.value))}>
+                <option value={10}>10 manches</option>
+                <option value={15}>15 manches</option>
+                <option value={20}>20 manches — tous les aliments</option>
               </select>
             </div>
             <div className="fruit-notice">
-              <strong>Matériel :</strong> fruits et légumes réels, sacs opaques numérotés (pour le mode sacs), deux bandeaux et cette page pour les grilles de réponses.
-              <br />Conseil : commencez avec un seul item par sac. Les duos d’items dans un même sac pourront être une variante avancée.
+              <strong>Installation :</strong> un sac opaque et un seul aliment à la fois. Fais toucher l’objet aux dix joueurs, en alternant les équipes. Chaque personne dispose de 5 secondes et peut partager ses impressions à voix haute. Les équipes entendent donc les mêmes indices.
             </div>
-            <button className="btn primary wide" onClick={startGame} disabled={!bankReady || bank.length < count}>Créer une partie et mélanger les réponses →</button>
+            <div className="fruit-rules">
+              <h3>Une manche</h3>
+              <ol>
+                <li>L’animateur place l’aliment dans le sac sans le montrer.</li>
+                <li>Les joueurs passent en alternance : A1, B1, A2, B2… jusqu’à A5 et B5.</li>
+                <li>Chaque personne touche pendant 4 à 5 secondes et peut décrire ce qu’elle sent.</li>
+                <li>Après le dixième passage, les équipes ont 20 secondes pour se consulter.</li>
+                <li>Chaque équipe choisit une réponse parmi les cinq options. Les choix sont verrouillés séparément.</li>
+                <li>L’animateur révèle l’aliment et attribue 1 point par bonne réponse.</li>
+              </ol>
+            </div>
+            <div className="fruit-powers">
+              <div className="fruit-section-title"><h3>Pouvoirs facultatifs</h3><span className="count">À utiliser avec parcimonie</span></div>
+              {POWER_RULES.map((power) => <div className="fruit-power" key={power.name}><strong>{power.name}</strong><p>{power.description}</p></div>)}
+              <p className="hint">Suggestion : chaque équipe reçoit un jeton de pouvoir par partie. Le pouvoir choisi doit être annoncé avant la délibération; les deux équipes peuvent choisir le même pouvoir.</p>
+            </div>
+            <button className="btn primary wide" onClick={startGame}>Mélanger les fiches et commencer →</button>
           </div>
-
-          <div className="fruit-rules">
-            <h3>Comment ça fonctionne</h3>
-            <p><strong>Tournée des sacs :</strong> prépare les sacs selon le corrigé caché. Les deux équipes passent à chaque sac, sans regarder, puis remplissent chacune leur grille. Une réponse ne peut être utilisée qu’une fois par équipe; « Aucun de ces choix » peut être utilisé plusieurs fois.</p>
-            <p><strong>Duel tactile :</strong> les deux représentants touchent le même objet, l’un après l’autre, les yeux bandés. Chacun retourne ensuite à son équipe; les deux équipes choisissent leur réponse avant que l’animateur révèle l’objet.</p>
-            <p><strong>Points :</strong> 1 point par bonne identification. Le gagnant est l’équipe qui en identifie le plus.</p>
+          <div className="fruit-bank-toggle">
+            <button className="btn secondary wide" onClick={() => setShowBank((value) => !value)}>{showBank ? "Masquer la banque animateur" : "Afficher la banque complète (animateur seulement)"}</button>
           </div>
+          {showBank && (
+            <div className="fruit-bank">
+              <div className="fruit-notice"><strong>Attention :</strong> cette liste contient les bonnes réponses. Ne la laisse pas visible aux joueurs.</div>
+              {CARDS.map((card) => <div className="fruit-bank-card" key={card.id}><strong>{card.target}</strong><span>Pièges : {card.decoys.join(" · ")}</span></div>)}
+            </div>
+          )}
         </>
       )}
 
-      {game?.mode === "sacs" && (
+      {current && phase !== "finished" && (
         <>
+          <div className="fruit-score-grid">
+            <div className="fruit-score"><span>{teamA}</span><strong>{scores[0]}</strong></div>
+            <div className="fruit-score"><span>{teamB}</span><strong>{scores[1]}</strong></div>
+          </div>
           <div className="fruit-section-title">
-            <div><div className="small-label">TOURNÉE DES SACS</div><h3>Grille de réponses</h3></div>
-            <span className="count">{game.items.length} sacs</span>
-          </div>
-          <div className="fruit-notice"><strong>Animateur :</strong> le corrigé est caché. Utilise le bouton ci-dessous pour voir quel item placer dans chaque sac, puis masque le plan avant de faire circuler les sacs.</div>
-          <button className="btn secondary wide" onClick={() => setHostKeyVisible((value) => !value)}>{hostKeyVisible ? "Masquer le plan des sacs" : "Voir le plan des sacs (animateur seulement)"}</button>
-          {hostKeyVisible && <div className="fruit-host-key"><strong>Plan de préparation — ne pas montrer aux équipes</strong>{game.items.map((item, index) => <div key={item.id}><span>Sac {index + 1}</span><strong>{item.name}</strong></div>)}</div>}
-          <div className="fruit-options"><strong>Banque de réponses et pièges</strong><div className="fruit-chip-list">{game.choices.map((choice) => <span className={choice === NO_MATCH ? "fruit-chip decoy" : "fruit-chip"} key={choice}>{choice}</span>)}</div><small>Les choix sont mélangés. Les variétés proches sont volontairement incluses comme pièges.</small></div>
-
-          <div className="fruit-team-grid">
-            {[{ name: teamA, key: "A" as const, answers: answersA }, { name: teamB, key: "B" as const, answers: answersB }].map((team) => (
-              <div className="fruit-team-sheet" key={team.key}>
-                <h4>{team.name}</h4>
-                {game.items.map((item, index) => (
-                  <div className="fruit-answer-row" key={item.id}>
-                    <label htmlFor={`fruit-${team.key}-${item.id}`}>Sac {index + 1}</label>
-                    <select
-                      id={`fruit-${team.key}-${item.id}`}
-                      value={team.answers[item.id] ?? ""}
-                      disabled={revealed}
-                      onChange={(event) => setTeamAnswer(team.key, item.id, event.target.value)}
-                    >
-                      <option value="">Choisir une réponse…</option>
-                      {bagAvailableChoices(team.key, item.id).map((choice) => <option key={choice} value={choice}>{choice}</option>)}
-                    </select>
-                  </div>
-                ))}
-              </div>
-            ))}
+            <div><div className="small-label">MANCHE {roundIndex + 1} / {rounds.length}</div><h3>{phase === "touch" ? "Passage dans le sac" : phase === "discussion" ? "Délibération" : phase === "answerA" ? "Réponse de " + teamA : phase === "answerB" ? "Réponse de " + teamB : "Résultat de la manche"}</h3></div>
+            <span className="fruit-duel-score">{scores[0]} – {scores[1]}</span>
           </div>
 
-          {!revealed ? (
-            <button className="btn primary wide" onClick={revealBagResults}>Verrouiller les réponses et révéler le corrigé →</button>
-          ) : (
+          {phase === "touch" && (
             <>
-              <div className="fruit-score-grid">
-                {[{name:teamA,score:scoreAnswers(game.items,answersA)},{name:teamB,score:scoreAnswers(game.items,answersB)}].map((team) => (
-                  <div className="fruit-score" key={team.name}><span>{team.name}</span><strong>{team.score} / {game.items.length}</strong></div>
-                ))}
+              <div className="fruit-notice"><strong>Animateur :</strong> regarde l’aliment à placer, puis masque-le avant de présenter le sac aux joueurs.</div>
+              <button className="btn secondary wide" onClick={() => setHostAnswerVisible((value) => !value)}>{hostAnswerVisible ? "Masquer la réponse (animateur)" : "Voir l’aliment à placer (animateur seulement)"}</button>
+              {hostAnswerVisible && <div className="fruit-host-key"><strong>À placer dans le sac — ne pas montrer aux équipes</strong><div><span>Aliment</span><strong>{current.target}</strong></div></div>}
+              <div className="fruit-touch-card">
+                <div className="small-label">AU TOUR DE</div>
+                <h3>{currentTeam}</h3>
+                <p>Joueur {currentPlayer} / 5</p>
+                <div className={remaining <= 2 && remaining > 0 ? "fruit-touch-timer urgent" : "fruit-touch-timer"}>{timerLabel}s</div>
+                <button className="btn secondary wide" onClick={startFiveSeconds} disabled={timerRunning}>{timerRunning ? "Chronomètre en cours…" : "Démarrer les 5 secondes"}</button>
+                <button className="btn primary wide" onClick={nextPerson} style={{marginTop:9}}> {touchIndex === 9 ? "Terminer les passages →" : "Passer au joueur suivant →"} </button>
+                <div className="fruit-touch-progress"><div style={{width: ((touchIndex + 1) / 10 * 100) + "%"}} /></div>
+                <small>Passage {touchIndex + 1} sur 10 · ordre alterné entre les équipes</small>
               </div>
-              <div className="fruit-answer-key">
-                <h4>Corrigé</h4>
-                {game.items.map((item,index) => (
-                  <div className="fruit-key-row" key={item.id}>
-                    <span>Sac {index + 1}</span><strong>{item.name}</strong>
-                    <small>{teamA} : {answersA[item.id] === item.name ? "✓" : (answersA[item.id] || "—")} · {teamB} : {answersB[item.id] === item.name ? "✓" : (answersB[item.id] || "—")}</small>
-                  </div>
-                ))}
+            </>
+          )}
+
+          {phase === "discussion" && (
+            <>
+              <div className="fruit-notice"><strong>Les dix personnes ont touché l’aliment.</strong> Les équipes ont maintenant 20 secondes pour comparer leurs observations et choisir une réponse. Attention : l’autre équipe entend votre discussion !</div>
+              <div className="fruit-discussion-timer">{timerLabel}s</div>
+              <div className="fruit-options"><strong>Les cinq choix</strong><div className="fruit-chip-list">{answerOptions.map((option) => <span className="fruit-chip" key={option}>{option}</span>)}</div></div>
+              <button className="btn primary wide" onClick={closeDiscussion} disabled={remaining > 0}>Terminer la délibération et choisir →</button>
+              <button className="btn secondary wide" onClick={() => { setTimerRunning(false); setRemaining(0); }} style={{marginTop:8}}>Terminer plus tôt</button>
+            </>
+          )}
+
+          {(phase === "answerA" || phase === "answerB") && (
+            <>
+              <div className="fruit-notice"><strong>{phase === "answerA" ? teamA : teamB} :</strong> choisissez votre réponse en équipe. La sélection de l’autre équipe reste cachée jusqu’à ce que les deux réponses soient verrouillées.</div>
+              <div className="fruit-options"><strong>Choisissez une seule réponse</strong>
+                <div className="fruit-choice-buttons">
+                  {answerOptions.map((option) => {
+                    const selected = (phase === "answerA" ? selectedA : selectedB) === option;
+                    return <button key={option} className={selected ? "fruit-choice selected" : "fruit-choice"} onClick={() => phase === "answerA" ? setSelectedA(option) : setSelectedB(option)}>{option}</button>;
+                  })}
+                </div>
               </div>
-              <button className="btn primary wide" onClick={resetGame}>Nouvelle partie</button>
+              <button className="btn primary wide" disabled={phase === "answerA" ? !selectedA : !selectedB} onClick={phase === "answerA" ? lockTeamA : lockTeamB}>
+                {phase === "answerA" ? "Verrouiller la réponse de " + teamA + " →" : "Verrouiller la réponse de " + teamB + " et révéler →"}
+              </button>
+            </>
+          )}
+
+          {phase === "reveal" && (
+            <>
+              <div className="fruit-duel-reveal"><span>LE VRAI ALIMENT ÉTAIT</span><strong>{current.target}</strong><small>{teamA} : {selectedA === current.target ? "Bonne réponse ! +1 point" : "Réponse : " + selectedA + " · 0 point"}<br />{teamB} : {selectedB === current.target ? "Bonne réponse ! +1 point" : "Réponse : " + selectedB + " · 0 point"}</small></div>
+              <div className="fruit-options"><strong>Les cinq choix de cette manche</strong><div className="fruit-chip-list">{answerOptions.map((option) => <span className={option === current.target ? "fruit-chip correct" : "fruit-chip"} key={option}>{option}{option === current.target ? " ✓" : ""}</span>)}</div></div>
+              <button className="btn primary wide" onClick={nextRound}>{roundIndex + 1 === rounds.length ? "Voir le résultat final" : "Aliment suivant →"}</button>
             </>
           )}
         </>
       )}
 
-      {game?.mode === "duel" && !duelFinished && (
-        <>
-          <div className="fruit-section-title">
-            <div><div className="small-label">DUEL TACTILE</div><h3>Manche {roundIndex + 1} / {game.items.length}</h3></div>
-            <div className="fruit-duel-score">{duelScores[0]} – {duelScores[1]}</div>
-          </div>
-          <div className="fruit-notice"><strong>Animateur :</strong> utilise le bouton pour voir l’item à préparer, puis masque-le avant que les joueurs touchent l’objet. Les deux joueurs le touchent à tour de rôle sans le voir et retournent à leur équipe pour choisir une réponse.</div>
-          <button className="btn secondary wide" onClick={() => setShowDuelHostItem((value) => !value)}>{showDuelHostItem ? "Masquer l’item (animateur)" : "Voir l’item à préparer (animateur seulement)"}</button>
-          {showDuelHostItem && <div className="fruit-host-key"><strong>À placer pour cette manche — ne pas montrer aux joueurs</strong><div><span>Manche {roundIndex + 1}</span><strong>{game.items[roundIndex].name}</strong></div></div>}
-          <div className="fruit-options"><strong>Choix possibles</strong><div className="fruit-chip-list">{game.choices.map((choice) => <span className={choice === NO_MATCH ? "fruit-chip decoy" : "fruit-chip"} key={choice}>{choice}</span>)}</div></div>
-          <div className="fruit-team-grid">
-            {[{name:teamA,key:"A" as const,answers:answersA},{name:teamB,key:"B" as const,answers:answersB}].map((team) => (
-              <div className="fruit-team-sheet" key={team.key}>
-                <h4>{team.name}</h4>
-                <label className="small-label" htmlFor={`duel-${team.key}`}>VOTRE RÉPONSE</label>
-                <select id={`duel-${team.key}`} value={team.answers[game.items[roundIndex].id] ?? ""} disabled={duelRevealed} onChange={(event) => setTeamAnswer(team.key,game!.items[roundIndex].id,event.target.value)}>
-                  <option value="">Choisir une réponse…</option>
-                  {game.choices.map((choice) => <option key={choice} value={choice}>{choice}</option>)}
-                </select>
-              </div>
-            ))}
-          </div>
-          {!duelRevealed ? (
-            <button className="btn primary wide" disabled={!answersA[game.items[roundIndex].id] || !answersB[game.items[roundIndex].id]} onClick={revealDuelAnswer}>Révéler l’item et compter les points →</button>
-          ) : (
-            <>
-              <div className="fruit-duel-reveal"><span>LE VRAI ITEM ÉTAIT</span><strong>{game.items[roundIndex].name}</strong><small>{teamA} : {answersA[game.items[roundIndex].id] === game.items[roundIndex].name ? "Bonne réponse ! +1" : "Mauvaise réponse"} · {teamB} : {answersB[game.items[roundIndex].id] === game.items[roundIndex].name ? "Bonne réponse ! +1" : "Mauvaise réponse"}</small></div>
-              <button className="btn primary wide" onClick={nextDuelRound}>{roundIndex + 1 === game.items.length ? "Voir le résultat final" : "Manche suivante →"}</button>
-            </>
-          )}
-        </>
-      )}
-
-      {game?.mode === "duel" && duelFinished && (
+      {phase === "finished" && (
         <div className="fruit-final">
-          <div className="small-label">RÉSULTAT FINAL</div><h3>{teamA} {duelScores[0]} – {duelScores[1]} {teamB}</h3>
-          <p>{duelScores[0] === duelScores[1] ? "Égalité parfaite !" : duelScores[0] > duelScores[1] ? teamA + " remporte le duel !" : teamB + " remporte le duel !"}</p>
-          <button className="btn primary wide" onClick={resetGame}>Nouvelle partie</button>
+          <div className="small-label">FIN DE LA PARTIE</div>
+          <h3>{scores[0] > scores[1] ? teamA + " remporte la partie !" : scores[1] > scores[0] ? teamB + " remporte la partie !" : "Égalité parfaite !"}</h3>
+          <p>{teamA} : {scores[0]} points · {teamB} : {scores[1]} points</p>
+          <button className="btn primary wide" onClick={reset}>Nouvelle partie</button>
         </div>
       )}
 
-      {game && <button className="btn secondary wide fruit-exit" onClick={resetGame}>Retour à la préparation</button>}
-
-      <div className="fruit-bank-toggle">
-        <button className="btn secondary wide" onClick={() => setShowBank((value) => !value)}>
-          {showBank ? "Masquer la banque d’items" : `Gérer la banque d’items (${bank.length})`}
-        </button>
-      </div>
-
-      {showBank && (
-        <div className="fruit-bank">
-          <h3>Banque de fruits et légumes</h3>
-          <p className="hint">Ajoute les aliments que tu possèdes réellement. Les items d’une même famille servent à créer des pièges tactiles plus convaincants. Les changements sont conservés sur cet appareil.</p>
-          <div className="field"><label>NOM DU FRUIT OU LÉGUME</label><input value={newName} onChange={(event) => setNewName(event.target.value)} onKeyDown={(event) => event.key === "Enter" && addProduce()} placeholder="Ex. : Orange à jus" /></div>
-          <div className="grid2">
-            <div className="field"><label>TYPE</label><select value={newKind} onChange={(event) => setNewKind(event.target.value as "Fruit" | "Légume")}><option>Fruit</option><option>Légume</option></select></div>
-            <div className="field"><label>FAMILLE / PIÈGES SIMILAIRES</label><input list="fruit-families" value={newFamily} onChange={(event) => setNewFamily(event.target.value)} placeholder="Ex. : Oranges" /><datalist id="fruit-families">{families.map((family) => <option key={family} value={family} />)}</datalist></div>
-          </div>
-          <button className="btn primary wide" onClick={addProduce} disabled={!newName.trim() || !newFamily.trim()}>+ Ajouter à la banque</button>
-          <div className="fruit-bank-list">
-            {(["Fruit","Légume"] as const).map((kind) => (
-              <div key={kind}>
-                <h4>{kind}s</h4>
-                {bank.filter((item) => item.kind === kind).map((item) => (
-                  <div className="fruit-bank-row" key={item.id}><span><strong>{item.name}</strong><small>{item.family}</small></span><button onClick={() => removeProduce(item.id)}>Retirer</button></div>
-                ))}
-              </div>
-            ))}
-          </div>
-          <button className="btn secondary wide" onClick={() => { if (confirm("Restaurer la banque initiale ? Tes ajouts seront remplacés.")) setBank(DEFAULT_BANK); }}>Restaurer la banque initiale</button>
-        </div>
-      )}
+      {rounds.length > 0 && phase !== "finished" && <button className="btn secondary wide fruit-exit" onClick={() => { if (confirm("Terminer cette partie et revenir à la préparation ?")) reset(); }}>Terminer la partie</button>}
     </section>
   );
 }
