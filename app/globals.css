@@ -217,3 +217,13 @@
  .duration-separator{font-size:25px}
  .swipe-hint{font-size:10px}
 }
+
+
+/* Physical card dragging feedback */
+.swipeable-wordcard{position:relative;overflow:hidden;cursor:grab;will-change:transform,opacity;}
+.swipeable-wordcard:active{cursor:grabbing}
+.swipe-stamp{position:absolute;top:18px;z-index:2;padding:8px 11px;border:3px solid currentColor;border-radius:10px;background:rgba(255,255,255,.94);font:800 clamp(12px,3vw,17px) 'Space Grotesk';letter-spacing:.5px;white-space:nowrap;pointer-events:none;transition:opacity 60ms linear;}
+.swipe-stamp-success{left:16px;color:#207344;transform:rotate(-7deg)}
+.swipe-stamp-skip{right:16px;color:#c44337;transform:rotate(7deg)}
+.swipeable-wordcard h2,.swipeable-wordcard p,.swipeable-wordcard .category{pointer-events:none}
+@media(max-width:520px){.swipe-stamp{top:12px;padding:7px 9px;border-width:2px;font-size:12px}.swipe-stamp-success{left:10px}.swipe-stamp-skip{right:10px}}
