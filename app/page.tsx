@@ -350,22 +350,6 @@ export default function Home() {
     }
     return () => { if (interval.current) clearInterval(interval.current); };
   }, [running, remaining, started, gameFinished]);
-  useEffect(() => {
-    const card=swipeCardRef.current;
-    if(!card)return;
-    const preventHorizontalBrowserGesture=(event:TouchEvent)=>{
-      const start=swipeStart.current;
-      const touch=event.touches[0];
-      if(!start||!touch||!running||remaining<=0)return;
-      const deltaX=touch.clientX-start.x;
-      const deltaY=touch.clientY-start.y;
-      if(Math.abs(deltaX)>8&&Math.abs(deltaX)>Math.abs(deltaY)*1.1&&event.cancelable){
-        event.preventDefault();
-      }
-    };
-    document.addEventListener("touchmove",preventHorizontalBrowserGesture,{passive:false,capture:true});
-    return ()=>document.removeEventListener("touchmove",preventHorizontalBrowserGesture,true);
-  },[running,remaining,started]);
   const current=roundWords[index];
   const timerHours = Math.floor(remaining / 3600);
   const minutes = String(Math.floor((remaining % 3600) / 60)).padStart(2,"0");
@@ -652,6 +636,7 @@ export default function Home() {
           </div>
         </div>
         <div className="progress"><div style={{width:(remaining/settings.seconds*100)+"%"}}/></div>
+        <div className="wordcard-viewport">
         <div
           ref={swipeCardRef}
           className="wordcard swipeable-wordcard"
@@ -661,7 +646,7 @@ export default function Home() {
           onPointerCancel={handleCardPointerCancel}
           onTransitionEnd={handleCardTransitionEnd}
           style={{
-            touchAction:"pan-y pinch-zoom",
+            touchAction:"none",
             overscrollBehaviorX:"none",
             transform:`translate3d(${swipeOffset}px,0,0) rotate(${swipeOffset*0.035}deg) scale(${swipeOutcome?0.94:1})`,
             opacity:swipeOutcome?0.15:1,
@@ -679,6 +664,7 @@ export default function Home() {
           <p>Fais deviner sans dire le nom, sans épeler et sans donner le nombre de syllabes.</p>
           <div className="swipe-stamp swipe-stamp-success" style={{opacity:swipeOffset<0?Math.min(1,Math.abs(swipeOffset)/105):0}}>✓ BONNE RÉPONSE</div>
           <div className="swipe-stamp swipe-stamp-skip" style={{opacity:swipeOffset>0?Math.min(1,swipeOffset/105):0}}>{settings.maxPasses!==null&&passCount>=settings.maxPasses?"PASSES ÉPUISÉS":"PASSER →"}</div>
+        </div>
         </div>
         {remaining>0&&<p className="swipe-hint">← Glisser à gauche : <strong>Bonne réponse</strong> <span>·</span> Glisser à droite : <strong>Passer</strong> →</p>}
         {remaining>0&&<>
