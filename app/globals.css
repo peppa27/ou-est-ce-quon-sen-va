@@ -240,3 +240,7 @@
 .game-final-scores small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:800;overflow-wrap:anywhere}
 .game-final-scores strong{display:block;font:700 42px 'Space Grotesk';line-height:1.2;margin-top:3px}
 .game-winner{font:700 22px 'Space Grotesk';color:var(--green);margin:0 0 22px}
+
+
+/* Keep horizontal swipe gestures inside the playable word card */
+.swipeable-wordcard{overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch}
