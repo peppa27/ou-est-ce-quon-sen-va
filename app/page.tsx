@@ -220,6 +220,7 @@ export default function Home() {
   const audioContextRef = useRef<AudioContext|null>(null);
   const timeoutSoundPlayedRef = useRef(false);
   const swipeStart = useRef<{x:number;y:number}|null>(null);
+  const swipeCardRef = useRef<HTMLDivElement|null>(null);
   const [swipeOffset,setSwipeOffset] = useState(0);
   const [swipeOutcome,setSwipeOutcome] = useState<"success"|"skip"|null>(null);
 
@@ -349,6 +350,22 @@ export default function Home() {
     }
     return () => { if (interval.current) clearInterval(interval.current); };
   }, [running, remaining, started, gameFinished]);
+  useEffect(() => {
+    const card=swipeCardRef.current;
+    if(!card)return;
+    const preventHorizontalBrowserGesture=(event:TouchEvent)=>{
+      const start=swipeStart.current;
+      const touch=event.touches[0];
+      if(!start||!touch||!running||remaining<=0)return;
+      const deltaX=touch.clientX-start.x;
+      const deltaY=touch.clientY-start.y;
+      if(Math.abs(deltaX)>8&&Math.abs(deltaX)>Math.abs(deltaY)*1.1&&event.cancelable){
+        event.preventDefault();
+      }
+    };
+    card.addEventListener("touchmove",preventHorizontalBrowserGesture,{passive:false});
+    return ()=>card.removeEventListener("touchmove",preventHorizontalBrowserGesture);
+  },[running,remaining,started]);
   const current=roundWords[index];
   const timerHours = Math.floor(remaining / 3600);
   const minutes = String(Math.floor((remaining % 3600) / 60)).padStart(2,"0");
@@ -636,6 +653,7 @@ export default function Home() {
         </div>
         <div className="progress"><div style={{width:(remaining/settings.seconds*100)+"%"}}/></div>
         <div
+          ref={swipeCardRef}
           className="wordcard swipeable-wordcard"
           onPointerDown={handleCardPointerDown}
           onPointerMove={handleCardPointerMove}
