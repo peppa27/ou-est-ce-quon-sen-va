@@ -209,7 +209,7 @@
 .duration-separator{font:700 27px 'Space Grotesk';color:#8a988a;margin-top:-17px}
 .swipe-hint{margin:-5px 0 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
 .swipe-hint strong{color:var(--ink)}
-.swipeable-wordcard{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swipeable-wordcard{touch-action:none;user-select:none;-webkit-user-select:none}
 @media(max-width:520px){
  .duration-picker{gap:5px;padding:10px 8px}
  .duration-unit input{font-size:27px;padding:9px 1px}
@@ -220,7 +220,8 @@
 
 
 /* Physical card dragging feedback */
-.swipeable-wordcard{position:relative;overflow:hidden;cursor:grab;will-change:transform,opacity;}
+.wordcard-viewport{position:relative;width:100%;overflow:hidden;border-radius:24px;margin:15px 0;touch-action:none;contain:paint}
+.swipeable-wordcard{position:relative;overflow:hidden;margin:0;touch-action:none;cursor:grab;will-change:transform,opacity;}
 .swipeable-wordcard:active{cursor:grabbing}
 .swipe-stamp{position:absolute;top:18px;z-index:2;padding:8px 11px;border:3px solid currentColor;border-radius:10px;background:rgba(255,255,255,.94);font:800 clamp(12px,3vw,17px) 'Space Grotesk';letter-spacing:.5px;white-space:nowrap;pointer-events:none;transition:opacity 60ms linear;}
 .swipe-stamp-success{left:16px;color:#207344;transform:rotate(-7deg)}
