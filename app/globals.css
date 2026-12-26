@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{--ink:#18211f;--muted:#65716c;--paper:#f4f5ef;--card:#fff;--green:#1e4d3d;--lime:#d9f36b;--line:#e5e9e1;--red:#b84c3e}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}
+*{box-sizing:border-box}html,body{overscroll-behavior-x:none;margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}
 .shell{max-width:760px;margin:0 auto;padding:22px 18px 48px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}.brand{font-family:'Space Grotesk';font-weight:700;font-size:18px;letter-spacing:-.6px}.brand span{color:#62836f}.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:8px 11px;border-radius:999px;background:#fff}
 .hero{padding:28px 0 32px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#64806f}.hero h1{font-family:'Space Grotesk';font-size:clamp(40px,9vw,66px);line-height:.98;letter-spacing:-3px;margin:14px 0}.hero h1 em{font-style:normal;color:#6b8b76}.hero p{font-size:16px;line-height:1.6;color:var(--muted);max-width:500px;margin:18px 0 0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 6px 22px #1c35220a}.panel h2{font:700 20px 'Space Grotesk';margin:0 0 16px}.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}.field label,.small-label{font-size:12px;font-weight:700;color:var(--muted)}input,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#fbfcf9;padding:13px 14px;color:var(--ink);outline:none}input:focus,select:focus{border-color:#789b83;box-shadow:0 0 0 3px #dce9dd}
@@ -243,4 +243,4 @@
 
 
 /* Keep horizontal swipe gestures inside the playable word card */
-.swipeable-wordcard{overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch}
+.swipeable-wordcard{overscroll-behavior-x:none; touch-action:pan-y pinch-zoom; -webkit-overflow-scrolling:touch}
