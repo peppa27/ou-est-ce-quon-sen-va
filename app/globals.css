@@ -199,3 +199,21 @@
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 @keyframes timer-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.035);opacity:.78}}
 @media(max-width:520px){.game-timer{font-size:70px}.game-timer-panel{padding:13px 10px 7px}.round-history{padding:13px}}
+
+
+/* Free-form duration picker and swipe gestures */
+.duration-picker{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:13px 12px;border:1px solid var(--line);border-radius:16px;background:#f8faf7}
+.duration-unit{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.duration-unit input{width:100%;min-width:0;text-align:center;font:700 29px 'Space Grotesk';font-variant-numeric:tabular-nums;padding:9px 3px;border:1px solid #dce5dc;border-radius:11px;background:#fff;color:var(--ink)}
+.duration-unit span{font-size:9px;letter-spacing:1px;font-weight:800;color:var(--muted)}
+.duration-separator{font:700 27px 'Space Grotesk';color:#8a988a;margin-top:-17px}
+.swipe-hint{margin:-5px 0 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+.swipe-hint strong{color:var(--ink)}
+.swipeable-wordcard{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media(max-width:520px){
+ .duration-picker{gap:5px;padding:10px 8px}
+ .duration-unit input{font-size:27px;padding:9px 1px}
+ .duration-unit span{font-size:8px;letter-spacing:.7px}
+ .duration-separator{font-size:25px}
+ .swipe-hint{font-size:10px}
+}
