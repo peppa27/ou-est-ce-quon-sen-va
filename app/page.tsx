@@ -165,7 +165,14 @@ function wordsToCsv(words: Word[]): string {
   ].join("\n") + "\n";
 }
 
-const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);
+const shuffle = <T,>(arr:T[]):T[] => {
+  const shuffled=[...arr];
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  return shuffled;
+};
 
 
 export default function Home() {
@@ -193,6 +200,7 @@ export default function Home() {
   const [faFakeIndex,setFaFakeIndex] = useState(-1);
   const [faAnswerVisible,setFaAnswerVisible] = useState(false);
   const [started,setStarted] = useState(false);
+  const [gameFinished,setGameFinished] = useState(false);
   const [roundWords,setRoundWords] = useState<Word[]>([]);
   const [index,setIndex] = useState(0);
   const [scores,setScores] = useState([0,0]);
@@ -328,11 +336,11 @@ export default function Home() {
     }
   };
   useEffect(() => {
-    if (running && remaining > 0) {
+    if (running && remaining > 0 && !gameFinished) {
       interval.current = setInterval(() => setRemaining(value => Math.max(0, value - 1)), 1000);
       return () => { if (interval.current) clearInterval(interval.current); };
     }
-    if (remaining === 0 && started) {
+    if (remaining === 0 && started && !gameFinished) {
       setRunning(false);
       if (!timeoutSoundPlayedRef.current) {
         timeoutSoundPlayedRef.current = true;
@@ -340,7 +348,7 @@ export default function Home() {
       }
     }
     return () => { if (interval.current) clearInterval(interval.current); };
-  }, [running, remaining, started]);
+  }, [running, remaining, started, gameFinished]);
   const current=roundWords[index];
   const timerHours = Math.floor(remaining / 3600);
   const minutes = String(Math.floor((remaining % 3600) / 60)).padStart(2,"0");
@@ -417,6 +425,7 @@ export default function Home() {
     timeoutSoundPlayedRef.current=false;
     setRoundWords(pool);
     setIndex(0);
+    setGameFinished(false);
     setScores([0,0]);
     setTurn(0);
     setRemaining(settings.seconds);
@@ -431,9 +440,15 @@ export default function Home() {
     if(result==="success")setScores(s=>s.map((v,i)=>i===turn?v+1:v));
     else setPassCount(count=>count+1);
     setRoundHistory(history=>[...history,{name:current.name,result}]);
-    const availableWords=words.filter(w=>!excludeFiction||w.type!=="Lieu fictif");
-    if(index+1>=roundWords.length){setRoundWords(shuffle(availableWords));setIndex(0);}
-    else setIndex(i=>i+1);
+    if(index+1>=roundWords.length){
+      setRunning(false);
+      setGameFinished(true);
+      swipeStart.current=null;
+      setSwipeOffset(0);
+      setSwipeOutcome(null);
+    } else {
+      setIndex(i=>i+1);
+    }
   };
   const startNextTurn=()=>{
     if(remaining>0)return;
@@ -452,6 +467,7 @@ export default function Home() {
     setSwipeOffset(0);
     setSwipeOutcome(null);
     setStarted(false);
+    setGameFinished(false);
     setRunning(false);
     setScores([0,0]);
     setIndex(0);
@@ -590,7 +606,24 @@ export default function Home() {
       <div className="notice">{wordsReady ? `${words.length} lieux dans la banque.` : "Chargement de la banque…"} Les mots sont mélangés et ne reviennent pas avant que la pile soit épuisée. Le chrono démarre automatiquement au lancement et à chaque nouveau tour.</div>
       <button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0 || settings.seconds<=0}>Lancer la partie →</button>
     </section></>}
-    {tab==="jeu"&&started&&<>
+    {tab==="jeu"&&started&&gameFinished&&<>
+      <div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className="score" key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div>
+      <section className="panel game-finished-panel">
+        <div className="game-finished-icon">🏁</div>
+        <div className="small-label">PARTIE TERMINÉE</div>
+        <h2>Tous les lieux ont été utilisés !</h2>
+        <p className="game-finished-count">{roundWords.length} lieux ont été joués. Aucun lieu ne reviendra dans cette partie.</p>
+        <div className="game-final-scores">
+          <div><small>{settings.teamA}</small><strong>{scores[0]}</strong></div>
+          <div><small>{settings.teamB}</small><strong>{scores[1]}</strong></div>
+        </div>
+        <div className="game-winner">
+          {scores[0]===scores[1]?"Égalité !":`Victoire de ${scores[0]>scores[1]?settings.teamA:settings.teamB} !`}
+        </div>
+        <button className="btn primary wide" onClick={reset}>Préparer une nouvelle partie →</button>
+      </section>
+    </>}
+    {tab==="jeu"&&started&&!gameFinished&&<>
       <div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className={turn===i?"score current":"score"} key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div>
       <section className="panel">
         <div className="gamehead"><div><div className="small-label">AU TOUR DE</div><strong>{turn===0?settings.teamA:settings.teamB}</strong></div><div className="small-label">ÉQUIPE {turn+1}</div></div>
