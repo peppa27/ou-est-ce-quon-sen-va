@@ -17,6 +17,7 @@ const CSV_FALLBACK_PATH = "/lieux.csv";
 const STORAGE_WORDS = "ouest_words_v4";
 const STORAGE_SETTINGS = "ouest_settings_v1";
 const STORAGE_WORDS_EXPANSION_KEY = "ouest_words_expanded_v2";
+const STORAGE_WORDS_EXPANSION_V3_KEY = "ouest_words_expanded_v3";
 const PLACE_TYPES: PlaceType[] = ["Ville / village", "Pays / région", "Restaurant", "Parc / nature", "Attraction / loisir", "Monument / site historique", "Musée / culture", "Commerce", "Centre commercial", "Sport / aréna", "Hôtel", "Quartier / rue", "Lieu fictif", "Autre lieu"];
 const DIFFICULTIES: Difficulty[] = ["Facile", "Moyen", "Difficile", "Expert"];
 const PICTIONARY_STORAGE = "ouest_pictionary_v1";
@@ -272,12 +273,25 @@ export default function Home() {
                 const published = await loadPublishedWords();
                 const additions = published.filter(word => {
                   const number = Number(word.id.replace("lieu-", ""));
-                  return number >= 148 && number <= 205 && !parsed.some((saved: Word) => saved.id === word.id);
+                  return number >= 148 && number <= 205 && !nextWords.some((saved: Word) => saved.id === word.id);
                 });
-                nextWords = [...parsed, ...additions];
+                nextWords = [...nextWords, ...additions];
                 localStorage.setItem(STORAGE_WORDS_EXPANSION_KEY, "1");
               } catch {
                 // Retry the one-time migration on the next visit if GitHub is unavailable.
+              }
+            }
+            if (localStorage.getItem(STORAGE_WORDS_EXPANSION_V3_KEY) !== "1") {
+              try {
+                const published = await loadPublishedWords();
+                const additions = published.filter(word => {
+                  const number = Number(word.id.replace("lieu-", ""));
+                  return number >= 206 && number <= 317 && !nextWords.some((saved: Word) => saved.id === word.id);
+                });
+                nextWords = [...nextWords, ...additions];
+                localStorage.setItem(STORAGE_WORDS_EXPANSION_V3_KEY, "1");
+              } catch {
+                // Retry this expansion on the next visit if GitHub is unavailable.
               }
             }
             setWords(nextWords);
@@ -290,6 +304,7 @@ export default function Home() {
         const published = await loadPublishedWords();
         setWords(published);
         localStorage.setItem(STORAGE_WORDS_EXPANSION_KEY, "1");
+        localStorage.setItem(STORAGE_WORDS_EXPANSION_V3_KEY, "1");
       } catch (error) {
         console.error(error);
         alert("La banque de lieux n’a pas pu être chargée. Vérifie ta connexion Internet.");
