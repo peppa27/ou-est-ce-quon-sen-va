@@ -6,7 +6,8 @@ import FruitsGame from "./FruitsGame";
 type PlaceType = "Ville / village" | "Pays / région" | "Restaurant" | "Parc / nature" | "Attraction / loisir" | "Monument / site historique" | "Musée / culture" | "Commerce" | "Centre commercial" | "Sport / aréna" | "Hôtel" | "Quartier / rue" | "Lieu fictif" | "Autre lieu";
 type Difficulty = "Facile" | "Moyen" | "Difficile" | "Expert";
 type Word = { id: string; name: string; type: PlaceType; difficulty: Difficulty };
-type Settings = { teamA: string; teamB: string; seconds: number };
+type Settings = { teamA: string; teamB: string; seconds: number; maxPasses: number | null };
+type RoundHistoryEntry = { name: string; result: "success" | "skip" };
 type PictionaryDifficulty = "Facile" | "Intermédiaire" | "Difficile";
 type PictionaryWord = { id: string; word: string; category: string; difficulty: PictionaryDifficulty };
 type FakePrompt = { word: string; category: string };
@@ -15,6 +16,7 @@ const CSV_PATH = "https://raw.githubusercontent.com/peppa27/ou-est-ce-quon-sen-v
 const CSV_FALLBACK_PATH = "/lieux.csv";
 const STORAGE_WORDS = "ouest_words_v4";
 const STORAGE_SETTINGS = "ouest_settings_v1";
+const STORAGE_WORDS_EXPANSION_KEY = "ouest_words_expanded_v2";
 const PLACE_TYPES: PlaceType[] = ["Ville / village", "Pays / région", "Restaurant", "Parc / nature", "Attraction / loisir", "Monument / site historique", "Musée / culture", "Commerce", "Centre commercial", "Sport / aréna", "Hôtel", "Quartier / rue", "Lieu fictif", "Autre lieu"];
 const DIFFICULTIES: Difficulty[] = ["Facile", "Moyen", "Difficile", "Expert"];
 const PICTIONARY_STORAGE = "ouest_pictionary_v1";
@@ -170,7 +172,7 @@ export default function Home() {
   const [words,setWords] = useState<Word[]>([]);
   const [wordsReady,setWordsReady] = useState(false);
   const [settingsReady,setSettingsReady] = useState(false);
-  const [settings,setSettings] = useState<Settings>({teamA:"Équipe A",teamB:"Équipe B",seconds:90});
+  const [settings,setSettings] = useState<Settings>({teamA:"Équipe A",teamB:"Équipe B",seconds:90,maxPasses:null});
   const [tab,setTab] = useState<"jeu"|"banque"|"pictionary"|"fakeartist"|"fruits">("jeu");
   const [pictionaryWords,setPictionaryWords] = useState<PictionaryWord[]>([...INITIAL_PICTIONARY_WORDS, ...EXTRA_PICTIONARY_WORDS]);
   const [pictionaryReady,setPictionaryReady] = useState(false);
@@ -204,7 +206,11 @@ export default function Home() {
   const [newType,setNewType] = useState<PlaceType>("Ville / village");
   const [newDifficulty,setNewDifficulty] = useState<Difficulty>("Moyen");
   const [excludeFiction,setExcludeFiction] = useState(false);
+  const [roundHistory,setRoundHistory] = useState<RoundHistoryEntry[]>([]);
+  const [passCount,setPassCount] = useState(0);
   const interval = useRef<ReturnType<typeof setInterval>|null>(null);
+  const audioContextRef = useRef<AudioContext|null>(null);
+  const timeoutSoundPlayedRef = useRef(false);
 
   useEffect(() => {
     let loadedWords = [...INITIAL_PICTIONARY_WORDS, ...EXTRA_PICTIONARY_WORDS];
@@ -230,7 +236,15 @@ export default function Home() {
   useEffect(() => {
     const savedSettings = localStorage.getItem(STORAGE_SETTINGS);
     if (savedSettings) {
-      try { setSettings(JSON.parse(savedSettings)); } catch { /* Ignore invalid local settings. */ }
+      try {
+        const parsed = JSON.parse(savedSettings) as Partial<Settings>;
+        setSettings({
+          teamA: parsed.teamA ?? "Équipe A",
+          teamB: parsed.teamB ?? "Équipe B",
+          seconds: parsed.seconds ?? 90,
+          maxPasses: parsed.maxPasses ?? null,
+        });
+      } catch { /* Ignore invalid local settings. */ }
     }
     setSettingsReady(true);
 
@@ -240,14 +254,30 @@ export default function Home() {
         try {
           const parsed = JSON.parse(savedWords);
           if (Array.isArray(parsed)) {
-            setWords(parsed);
+            let nextWords = parsed as Word[];
+            if (localStorage.getItem(STORAGE_WORDS_EXPANSION_KEY) !== "1") {
+              try {
+                const published = await loadPublishedWords();
+                const additions = published.filter(word => {
+                  const number = Number(word.id.replace("lieu-", ""));
+                  return number >= 148 && number <= 205 && !parsed.some((saved: Word) => saved.id === word.id);
+                });
+                nextWords = [...parsed, ...additions];
+                localStorage.setItem(STORAGE_WORDS_EXPANSION_KEY, "1");
+              } catch {
+                // Retry the one-time migration on the next visit if GitHub is unavailable.
+              }
+            }
+            setWords(nextWords);
             setWordsReady(true);
             return;
           }
         } catch { /* Fall through to the published CSV. */ }
       }
       try {
-        setWords(await loadPublishedWords());
+        const published = await loadPublishedWords();
+        setWords(published);
+        localStorage.setItem(STORAGE_WORDS_EXPANSION_KEY, "1");
       } catch (error) {
         console.error(error);
         alert("La banque de lieux n’a pas pu être chargée. Vérifie ta connexion Internet.");
@@ -263,17 +293,102 @@ export default function Home() {
   useEffect(() => {
     if (settingsReady) localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
   }, [settings, settingsReady]);
-  useEffect(()=>{if(running&&remaining>0){interval.current=setInterval(()=>setRemaining(v=>Math.max(0,v-1)),1000);return()=>{if(interval.current)clearInterval(interval.current)}} if(remaining===0)setRunning(false);return()=>{if(interval.current)clearInterval(interval.current)}},[running,remaining]);
+  const prepareTimerAudio = () => {
+    try {
+      if (!audioContextRef.current) audioContextRef.current = new AudioContext();
+      if (audioContextRef.current.state === "suspended") void audioContextRef.current.resume().catch(() => {});
+    } catch {
+      // The game still works if this browser does not support Web Audio.
+    }
+  };
+  const playTimerEndSound = () => {
+    const audio = audioContextRef.current;
+    if (!audio) return;
+    try {
+      if (audio.state === "suspended") void audio.resume().catch(() => {});
+      const startAt = audio.currentTime;
+      [0, 0.22, 0.44].forEach((offset, index) => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "square";
+        oscillator.frequency.setValueAtTime(index === 2 ? 660 : 880, startAt + offset);
+        gain.gain.setValueAtTime(0.0001, startAt + offset);
+        gain.gain.exponentialRampToValueAtTime(0.13, startAt + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + offset + 0.17);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(startAt + offset);
+        oscillator.stop(startAt + offset + 0.18);
+      });
+    } catch {
+      // Audio is best-effort; the visual timeout state always remains available.
+    }
+  };
+  useEffect(() => {
+    if (running && remaining > 0) {
+      interval.current = setInterval(() => setRemaining(value => Math.max(0, value - 1)), 1000);
+      return () => { if (interval.current) clearInterval(interval.current); };
+    }
+    if (remaining === 0 && started) {
+      setRunning(false);
+      if (!timeoutSoundPlayedRef.current) {
+        timeoutSoundPlayedRef.current = true;
+        playTimerEndSound();
+      }
+    }
+    return () => { if (interval.current) clearInterval(interval.current); };
+  }, [running, remaining, started]);
   const current=roundWords[index];
   const minutes=String(Math.floor(remaining/60)).padStart(2,"0");
   const seconds=String(remaining%60).padStart(2,"0");
   const filteredWords=useMemo(()=>words.filter(w=>(filterType==="Tous"||w.type===filterType)&&(filterDifficulty==="Toutes"||w.difficulty===filterDifficulty)),[words,filterType,filterDifficulty]);
   const filteredPictionaryWords=useMemo(()=>pictionaryWords.filter(w=>pictionaryCategories.includes(w.category)&&(pictionaryDifficulty==="Toutes"||w.difficulty===pictionaryDifficulty)),[pictionaryWords,pictionaryCategories,pictionaryDifficulty]);
   const faCurrentPlayer = faOrder.length ? faNames[faOrder[faRevealIndex]] : "";
-  const startGame=()=>{const pool=shuffle(words.filter(w=>!excludeFiction||w.type!=="Lieu fictif"));if(pool.length===0)return;setRoundWords(pool);setIndex(0);setScores([0,0]);setTurn(0);setRemaining(settings.seconds);setStarted(true);setRunning(false)};
-  const nextCard=(point:boolean)=>{if(point)setScores(s=>s.map((v,i)=>i===turn?v+1:v));if(index+1>=roundWords.length){setRoundWords(shuffle(words));setIndex(0)}else setIndex(i=>i+1)};
-  const endTurn=()=>{setRunning(false);setTurn(t=>1-t);setRemaining(settings.seconds)};
-  const reset=()=>{setStarted(false);setRunning(false);setScores([0,0]);setIndex(0);setRoundWords([])};
+  const startGame=()=>{
+    const pool=shuffle(words.filter(w=>!excludeFiction||w.type!=="Lieu fictif"));
+    if(pool.length===0)return;
+    prepareTimerAudio();
+    timeoutSoundPlayedRef.current=false;
+    setRoundWords(pool);
+    setIndex(0);
+    setScores([0,0]);
+    setTurn(0);
+    setRemaining(settings.seconds);
+    setRoundHistory([]);
+    setPassCount(0);
+    setStarted(true);
+    setRunning(true);
+  };
+  const nextCard=(result:"success"|"skip")=>{
+    if(!started||!running||remaining<=0||!current)return;
+    if(result==="skip"&&settings.maxPasses!==null&&passCount>=settings.maxPasses)return;
+    if(result==="success")setScores(s=>s.map((v,i)=>i===turn?v+1:v));
+    else setPassCount(count=>count+1);
+    setRoundHistory(history=>[...history,{name:current.name,result}]);
+    const availableWords=words.filter(w=>!excludeFiction||w.type!=="Lieu fictif");
+    if(index+1>=roundWords.length){setRoundWords(shuffle(availableWords));setIndex(0);}
+    else setIndex(i=>i+1);
+  };
+  const startNextTurn=()=>{
+    if(remaining>0)return;
+    timeoutSoundPlayedRef.current=false;
+    setTurn(t=>1-t);
+    setRemaining(settings.seconds);
+    setRoundHistory([]);
+    setPassCount(0);
+    setRunning(true);
+  };
+  const reset=()=>{
+    setStarted(false);
+    setRunning(false);
+    setScores([0,0]);
+    setIndex(0);
+    setRoundWords([]);
+    setRoundHistory([]);
+    setPassCount(0);
+    setRemaining(settings.seconds);
+    timeoutSoundPlayedRef.current=false;
+  };
   const addWord=()=>{const name=newName.trim();if(!name)return;if(words.some(w=>w.id!==editingId&&w.name.toLocaleLowerCase()===name.toLocaleLowerCase())){alert("Ce mot est déjà dans la banque.");return}if(editingId){setWords(w=>w.map(item=>item.id===editingId?{...item,name,type:newType,difficulty:newDifficulty}:item));setEditingId(null)}else{setWords(w=>[{id:crypto.randomUUID(),name,type:newType,difficulty:newDifficulty},...w])}setNewName("")};
   const editWord=(word:Word)=>{setEditingId(word.id);setNewName(word.name);setNewType(word.type);setNewDifficulty(word.difficulty)};
   const cancelEdit=()=>{setEditingId(null);setNewName("");setNewType("Ville / village");setNewDifficulty("Moyen")};
@@ -379,8 +494,54 @@ export default function Home() {
     <header className="topbar"><div className="brand">OÙ EST-CE QU’ON <span>S’EN VA ?</span></div><div className="pill">JEU D’AMBIANCE · BÊTA</div></header>
     <div className="hero"><div className="eyebrow">Décris. Fais deviner. Avance.</div><h1>Où est-ce qu’on<br/><em>s’en va ?</em></h1><p>Fais deviner le lieu à ton équipe sans jamais dire son nom. Pas de mime, juste tes mots, ton imagination et un peu de stratégie.</p></div>
     <div className="tabs"><button className={tab==="jeu"?"tab active":"tab"} onClick={()=>setTab("jeu")}>🎲 Jouer</button><button className={tab==="banque"?"tab active":"tab"} onClick={()=>setTab("banque")}>📚 Lieux</button><button className={tab==="pictionary"?"tab active":"tab"} onClick={()=>setTab("pictionary")}>✏️ Pictionary</button><button className={tab==="fakeartist"?"tab active":"tab"} onClick={()=>setTab("fakeartist")}>🕵️ Fake Artist</button><button className={tab==="fruits"?"tab active":"tab"} onClick={()=>setTab("fruits")}>🥕 Fruits & légumes</button></div>
-    {tab==="jeu"&&!started&&<><section className="panel"><h2>Préparez la partie</h2><div className="grid2"><div className="field"><label>ÉQUIPE 1</label><input value={settings.teamA} onChange={e=>setSettings(s=>({...s,teamA:e.target.value}))}/></div><div className="field"><label>ÉQUIPE 2</label><input value={settings.teamB} onChange={e=>setSettings(s=>({...s,teamB:e.target.value}))}/></div></div><div className="field"><label>DURÉE D’UN TOUR</label><select value={settings.seconds} onChange={e=>setSettings(s=>({...s,seconds:Number(e.target.value)}))}><option value={60}>60 secondes</option><option value={90}>90 secondes</option><option value={120}>120 secondes</option></select></div><div className="field"><label>BANQUE DE MOTS</label><label style={{display:"flex",gap:9,alignItems:"center",fontSize:13,color:"var(--ink)"}}><input type="checkbox" checked={excludeFiction} onChange={e=>setExcludeFiction(e.target.checked)} style={{width:18}}/> Exclure les lieux fictifs</label></div><div className="notice">{wordsReady ? `${words.length} lieux dans la banque.` : "Chargement de la banque…"} Les mots sont mélangés et ne reviennent pas avant que la pile soit épuisée.</div><button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0}>Lancer la partie →</button></section></>}
-    {tab==="jeu"&&started&&<><div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className={turn===i?"score current":"score"} key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div><section className="panel"><div className="gamehead"><div><div className="small-label">AU TOUR DE</div><strong>{turn===0?settings.teamA:settings.teamB}</strong></div><div className={remaining<=10?"timer urgent":"timer"}>{minutes}:{seconds}</div></div><div className="progress"><div style={{width:(remaining/settings.seconds*100)+"%"}}/></div><div className="wordcard"><div className="category">{current?.type} · {current?.difficulty}</div><h2>{current?.name??"Fin de la pile"}</h2><p>Fais deviner sans dire le nom, sans épeler et sans donner le nombre de syllabes.</p></div><div className="btnrow"><button className="btn secondary" style={{flex:1}} onClick={()=>setRunning(v=>!v)}>{running?"⏸ Pause":"▶ Démarrer"}</button><button className="btn secondary" style={{flex:1}} onClick={()=>setRemaining(settings.seconds)}>↺ Réinitialiser</button></div><div className="btnrow" style={{marginTop:10}}><button className="btn accent" style={{flex:1}} onClick={()=>nextCard(true)}>✓ Bonne réponse</button><button className="btn danger" style={{flex:1}} onClick={()=>nextCard(false)}>Passer</button></div><button className="btn primary wide" style={{marginTop:10}} onClick={endTurn}>Terminer le tour de {turn===0?settings.teamA:settings.teamB}</button><button className="btn secondary wide" style={{marginTop:8}} onClick={reset}>Terminer la partie</button></section></>}
+    {tab==="jeu"&&!started&&<><section className="panel">
+      <h2>Préparez la partie</h2>
+      <div className="grid2">
+        <div className="field"><label>ÉQUIPE 1</label><input value={settings.teamA} onChange={e=>setSettings(s=>({...s,teamA:e.target.value}))}/></div>
+        <div className="field"><label>ÉQUIPE 2</label><input value={settings.teamB} onChange={e=>setSettings(s=>({...s,teamB:e.target.value}))}/></div>
+      </div>
+      <div className="field"><label>DURÉE D’UN TOUR</label><select value={settings.seconds} onChange={e=>setSettings(s=>({...s,seconds:Number(e.target.value)}))}><option value={60}>60 secondes</option><option value={90}>90 secondes</option><option value={120}>120 secondes</option></select></div>
+      <div className="field"><label>MAXIMUM DE « PASSER » PAR ÉQUIPE / TOUR</label><select value={settings.maxPasses===null?"unlimited":String(settings.maxPasses)} onChange={e=>setSettings(s=>({...s,maxPasses:e.target.value==="unlimited"?null:Number(e.target.value)}))}>
+        <option value="unlimited">Illimité (par défaut)</option><option value="0">0 passe</option><option value="1">1 passe</option><option value="2">2 passes</option><option value="3">3 passes</option><option value="4">4 passes</option><option value="5">5 passes</option>
+      </select><p className="hint">La limite est remise à zéro au début du tour de chaque équipe.</p></div>
+      <div className="field"><label>BANQUE DE MOTS</label><label style={{display:"flex",gap:9,alignItems:"center",fontSize:13,color:"var(--ink)"}}><input type="checkbox" checked={excludeFiction} onChange={e=>setExcludeFiction(e.target.checked)} style={{width:18}}/> Exclure les lieux fictifs</label></div>
+      <div className="notice">{wordsReady ? `${words.length} lieux dans la banque.` : "Chargement de la banque…"} Les mots sont mélangés et ne reviennent pas avant que la pile soit épuisée. Le chrono démarre automatiquement au lancement et à chaque nouveau tour.</div>
+      <button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0}>Lancer la partie →</button>
+    </section></>}
+    {tab==="jeu"&&started&&<>
+      <div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className={turn===i?"score current":"score"} key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div>
+      <section className="panel">
+        <div className="gamehead"><div><div className="small-label">AU TOUR DE</div><strong>{turn===0?settings.teamA:settings.teamB}</strong></div><div className="small-label">MANCHE {turn===0?"1":"2"}</div></div>
+        <div className="game-timer-panel">
+          <div className={remaining<=10?"game-timer urgent":"game-timer"}>{minutes}:{seconds}</div>
+          <div className="timer-label">{remaining===0?"TEMPS ÉCOULÉ":running?"TEMPS RESTANT":"CHRONO EN PAUSE"}</div>
+          <div className="timer-actions">
+            <button className="timer-control" onClick={()=>setRunning(value=>!value)} disabled={remaining===0}>{running?"⏸ Pause":"▶ Reprendre"}</button>
+            <button className="timer-control" onClick={()=>{if(remaining>0)setRemaining(settings.seconds)}} disabled={remaining===0}>↺ Réinitialiser</button>
+          </div>
+        </div>
+        <div className="progress"><div style={{width:(remaining/settings.seconds*100)+"%"}}/></div>
+        <div className="wordcard"><div className="category">{current?.type} · {current?.difficulty}</div><h2>{current?.name??"Fin de la pile"}</h2><p>Fais deviner sans dire le nom, sans épeler et sans donner le nombre de syllabes.</p></div>
+        {remaining>0&&<>
+          <div className="btnrow" style={{marginTop:10}}>
+            <button className="btn accent" style={{flex:1}} onClick={()=>nextCard("success")} disabled={!running}>✓ Bonne réponse</button>
+            <button className="btn danger" style={{flex:1}} onClick={()=>nextCard("skip")} disabled={!running||(settings.maxPasses!==null&&passCount>=settings.maxPasses)}>Passer {settings.maxPasses===null?"":`· ${passCount}/${settings.maxPasses}`}</button>
+          </div>
+          <div className="pass-counter">{settings.maxPasses===null?`Passes utilisés : ${passCount} · illimité`:`Passes utilisés : ${passCount} / ${settings.maxPasses}`}</div>
+          {!running&&<p className="hint timer-paused-note">Le chrono est en pause. Reprends-le pour continuer à compter des points.</p>}
+        </>}
+        {remaining===0&&<>
+          <div className="time-up-banner"><strong>⏰ TEMPS ÉCOULÉ !</strong><p>La manche de {turn===0?settings.teamA:settings.teamB} est terminée. Aucun autre point ne peut être ajouté.</p></div>
+          <div className="round-history">
+            <div className="sectionhead"><h3>Historique de la manche</h3><span className="count">{roundHistory.length} mot{roundHistory.length>1?"s":""}</span></div>
+            {roundHistory.length>0?<ul>{roundHistory.map((entry,i)=><li className="round-history-row" key={i}><span>{entry.name}</span><strong className={entry.result==="success"?"history-success":"history-skip"}>{entry.result==="success"?"✓ Réussi":"✕ Passé"}</strong></li>)}</ul>:<p className="hint">Aucun mot n’a été marqué pendant cette manche.</p>}
+            {current&&<div className="round-history-row history-unfinished"><span>{current.name}</span><strong>Non terminé</strong></div>}
+          </div>
+          <button className="btn primary wide next-round-button" onClick={startNextTurn}>Commencer la prochaine manche →</button>
+        </>}
+        <button className="btn secondary wide" style={{marginTop:12}} onClick={reset}>Terminer la partie</button>
+      </section>
+    </>}
     {tab==="banque"&&<section className="panel"><div className="sectionhead"><h2>Ta banque de lieux</h2><span className="count">{words.length} entrées</span></div><p className="hint">Ajoute, classe et retire les lieux directement ici. Le fichier officiel est <code>public/lieux.csv</code> dans <a href="https://github.com/peppa27/ou-est-ce-quon-sen-va/blob/main/public/lieux.csv" target="_blank" rel="noreferrer">GitHub</a>. Les changements faits ici restent sur cet appareil jusqu’à leur exportation.</p><div className="field"><label>NOUVEAU LIEU</label><input placeholder="Ex. : Cabane à sucre…" value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addWord()}/></div><div className="grid2"><div className="field"><label>TYPE</label><select value={newType} onChange={e=>setNewType(e.target.value as PlaceType)}>{PLACE_TYPES.map(type=><option key={type}>{type}</option>)}</select></div><div className="field"><label>DIFFICULTÉ</label><select value={newDifficulty} onChange={e=>setNewDifficulty(e.target.value as Difficulty)}><option>Facile</option><option>Moyen</option><option>Difficile</option><option>Expert</option></select></div></div><button className="btn primary wide" onClick={addWord} disabled={!newName.trim()}>{editingId?"Enregistrer la modification":"+ Ajouter à la banque"}</button><div className="btnrow" style={{gap:8,marginTop:12,flexWrap:"wrap"}}>
   <button className="btn secondary" onClick={exportCsv}>↓ Exporter CSV</button>
   <label className="btn secondary" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
