@@ -377,7 +377,11 @@ export default function Home() {
   const handleCardPointerUp = (event:React.PointerEvent<HTMLDivElement>) => {
     const start=swipeStart.current;
     swipeStart.current=null;
-    if(!start||!running||remaining<=0)return;
+    if(!start)return;
+    if(!running||remaining<=0){
+      setSwipeOffset(0);
+      return;
+    }
     const deltaX=event.clientX-start.x;
     const deltaY=event.clientY-start.y;
     if(Math.abs(deltaX)<85||Math.abs(deltaX)<Math.abs(deltaY)*1.2){
@@ -433,6 +437,9 @@ export default function Home() {
   };
   const startNextTurn=()=>{
     if(remaining>0)return;
+    swipeStart.current=null;
+    setSwipeOffset(0);
+    setSwipeOutcome(null);
     timeoutSoundPlayedRef.current=false;
     setTurn(t=>1-t);
     setRemaining(settings.seconds);
@@ -441,6 +448,9 @@ export default function Home() {
     setRunning(true);
   };
   const reset=()=>{
+    swipeStart.current=null;
+    setSwipeOffset(0);
+    setSwipeOutcome(null);
     setStarted(false);
     setRunning(false);
     setScores([0,0]);
