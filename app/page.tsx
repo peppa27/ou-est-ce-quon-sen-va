@@ -607,7 +607,6 @@ export default function Home() {
       <button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0 || settings.seconds<=0}>Lancer la partie →</button>
     </section></>}
     {tab==="jeu"&&started&&gameFinished&&<>
-      <div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className="score" key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div>
       <section className="panel game-finished-panel">
         <div className="game-finished-icon">🏁</div>
         <div className="small-label">PARTIE TERMINÉE</div>
