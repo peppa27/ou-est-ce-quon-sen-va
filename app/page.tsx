@@ -212,6 +212,8 @@ export default function Home() {
   const audioContextRef = useRef<AudioContext|null>(null);
   const timeoutSoundPlayedRef = useRef(false);
   const swipeStart = useRef<{x:number;y:number}|null>(null);
+  const [swipeOffset,setSwipeOffset] = useState(0);
+  const [swipeOutcome,setSwipeOutcome] = useState<"success"|"skip"|null>(null);
 
   useEffect(() => {
     let loadedWords = [...INITIAL_PICTIONARY_WORDS, ...EXTRA_PICTIONARY_WORDS];
@@ -357,22 +359,49 @@ export default function Home() {
       return {...current,seconds:hours*3600+mins*60+secs};
     });
   };
-  const handleCardTouchStart = (event:React.TouchEvent<HTMLDivElement>) => {
-    if(!running||remaining<=0)return;
-    const touch=event.changedTouches[0];
-    if(touch)swipeStart.current={x:touch.clientX,y:touch.clientY};
+  const handleCardPointerDown = (event:React.PointerEvent<HTMLDivElement>) => {
+    if(!running||remaining<=0||swipeOutcome)return;
+    if(event.pointerType==="mouse"&&event.button!==0)return;
+    swipeStart.current={x:event.clientX,y:event.clientY};
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
-  const handleCardTouchEnd = (event:React.TouchEvent<HTMLDivElement>) => {
+  const handleCardPointerMove = (event:React.PointerEvent<HTMLDivElement>) => {
+    const start=swipeStart.current;
+    if(!start||swipeOutcome||!running||remaining<=0)return;
+    const deltaX=event.clientX-start.x;
+    const deltaY=event.clientY-start.y;
+    if(Math.abs(deltaX)>Math.abs(deltaY)*1.1&&Math.abs(deltaX)>7){
+      setSwipeOffset(deltaX);
+    }
+  };
+  const handleCardPointerUp = (event:React.PointerEvent<HTMLDivElement>) => {
     const start=swipeStart.current;
     swipeStart.current=null;
     if(!start||!running||remaining<=0)return;
-    const touch=event.changedTouches[0];
-    if(!touch)return;
-    const deltaX=touch.clientX-start.x;
-    const deltaY=touch.clientY-start.y;
-    if(Math.abs(deltaX)<65||Math.abs(deltaX)<Math.abs(deltaY)*1.25)return;
-    if(deltaX<0)nextCard("success");
-    else nextCard("skip");
+    const deltaX=event.clientX-start.x;
+    const deltaY=event.clientY-start.y;
+    if(Math.abs(deltaX)<85||Math.abs(deltaX)<Math.abs(deltaY)*1.2){
+      setSwipeOffset(0);
+      return;
+    }
+    const outcome=deltaX<0?"success":"skip";
+    if(outcome==="skip"&&settings.maxPasses!==null&&passCount>=settings.maxPasses){
+      setSwipeOffset(0);
+      return;
+    }
+    setSwipeOutcome(outcome);
+    setSwipeOffset((deltaX<0?-1:1)*Math.max(window.innerWidth,window.innerHeight));
+  };
+  const handleCardPointerCancel = () => {
+    swipeStart.current=null;
+    setSwipeOffset(0);
+  };
+  const handleCardTransitionEnd = (event:React.TransitionEvent<HTMLDivElement>) => {
+    if(event.target!==event.currentTarget||event.propertyName!=="transform"||!swipeOutcome)return;
+    const result=swipeOutcome;
+    setSwipeOutcome(null);
+    setSwipeOffset(0);
+    nextCard(result);
   };
   const filteredWords=useMemo(()=>words.filter(w=>(filterType==="Tous"||w.type===filterType)&&(filterDifficulty==="Toutes"||w.difficulty===filterDifficulty)),[words,filterType,filterDifficulty]);
   const filteredPictionaryWords=useMemo(()=>pictionaryWords.filter(w=>pictionaryCategories.includes(w.category)&&(pictionaryDifficulty==="Toutes"||w.difficulty===pictionaryDifficulty)),[pictionaryWords,pictionaryCategories,pictionaryDifficulty]);
@@ -566,15 +595,29 @@ export default function Home() {
         <div className="progress"><div style={{width:(remaining/settings.seconds*100)+"%"}}/></div>
         <div
           className="wordcard swipeable-wordcard"
-          onTouchStart={handleCardTouchStart}
-          onTouchEnd={handleCardTouchEnd}
-          onTouchCancel={()=>{swipeStart.current=null;}}
-          style={{touchAction:"pan-y"}}
+          onPointerDown={handleCardPointerDown}
+          onPointerMove={handleCardPointerMove}
+          onPointerUp={handleCardPointerUp}
+          onPointerCancel={handleCardPointerCancel}
+          onTransitionEnd={handleCardTransitionEnd}
+          style={{
+            touchAction:"pan-y",
+            transform:`translate3d(${swipeOffset}px,0,0) rotate(${swipeOffset*0.035}deg) scale(${swipeOutcome?0.94:1})`,
+            opacity:swipeOutcome?0.15:1,
+            transition:swipeOutcome
+              ?"transform 230ms cubic-bezier(.2,.8,.2,1), opacity 230ms ease"
+              :swipeOffset===0
+                ?"transform 190ms cubic-bezier(.2,.8,.2,1), opacity 190ms ease"
+                :"none",
+            boxShadow:Math.abs(swipeOffset)>8?"0 20px 40px rgba(22,48,32,.24)":undefined
+          }}
           aria-label="Carte de mot. Glisse vers la gauche pour une bonne réponse ou vers la droite pour passer."
         >
           <div className="category">{current?.type} · {current?.difficulty}</div>
           <h2>{current?.name??"Fin de la pile"}</h2>
           <p>Fais deviner sans dire le nom, sans épeler et sans donner le nombre de syllabes.</p>
+          <div className="swipe-stamp swipe-stamp-success" style={{opacity:swipeOffset<0?Math.min(1,Math.abs(swipeOffset)/105):0}}>✓ BONNE RÉPONSE</div>
+          <div className="swipe-stamp swipe-stamp-skip" style={{opacity:swipeOffset>0?Math.min(1,swipeOffset/105):0}}>{settings.maxPasses!==null&&passCount>=settings.maxPasses?"PASSES ÉPUISÉS":"PASSER →"}</div>
         </div>
         {remaining>0&&<p className="swipe-hint">← Glisser à gauche : <strong>Bonne réponse</strong> <span>·</span> Glisser à droite : <strong>Passer</strong> →</p>}
         {remaining>0&&<>
