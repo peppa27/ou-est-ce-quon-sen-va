@@ -211,6 +211,7 @@ export default function Home() {
   const interval = useRef<ReturnType<typeof setInterval>|null>(null);
   const audioContextRef = useRef<AudioContext|null>(null);
   const timeoutSoundPlayedRef = useRef(false);
+  const swipeStart = useRef<{x:number;y:number}|null>(null);
 
   useEffect(() => {
     let loadedWords = [...INITIAL_PICTIONARY_WORDS, ...EXTRA_PICTIONARY_WORDS];
@@ -339,8 +340,40 @@ export default function Home() {
     return () => { if (interval.current) clearInterval(interval.current); };
   }, [running, remaining, started]);
   const current=roundWords[index];
-  const minutes=String(Math.floor(remaining/60)).padStart(2,"0");
-  const seconds=String(remaining%60).padStart(2,"0");
+  const timerHours = Math.floor(remaining / 3600);
+  const minutes = String(Math.floor((remaining % 3600) / 60)).padStart(2,"0");
+  const seconds = String(remaining % 60).padStart(2,"0");
+  const timerDisplay = timerHours > 0 ? `${String(timerHours).padStart(2,"0")}:${minutes}:${seconds}` : `${minutes}:${seconds}`;
+  const durationHours = Math.floor(settings.seconds / 3600);
+  const durationMinutes = Math.floor((settings.seconds % 3600) / 60);
+  const durationSeconds = settings.seconds % 60;
+  const updateDurationPart = (part:"hours"|"minutes"|"seconds", rawValue:string) => {
+    const parsed = rawValue === "" ? 0 : Number.parseInt(rawValue,10);
+    const safeValue = Number.isFinite(parsed) ? Math.max(0,Math.min(part==="hours"?23:59,parsed)) : 0;
+    setSettings(current => {
+      const hours = part==="hours" ? safeValue : Math.floor(current.seconds/3600);
+      const mins = part==="minutes" ? safeValue : Math.floor((current.seconds%3600)/60);
+      const secs = part==="seconds" ? safeValue : current.seconds%60;
+      return {...current,seconds:hours*3600+mins*60+secs};
+    });
+  };
+  const handleCardTouchStart = (event:React.TouchEvent<HTMLDivElement>) => {
+    if(!running||remaining<=0)return;
+    const touch=event.changedTouches[0];
+    if(touch)swipeStart.current={x:touch.clientX,y:touch.clientY};
+  };
+  const handleCardTouchEnd = (event:React.TouchEvent<HTMLDivElement>) => {
+    const start=swipeStart.current;
+    swipeStart.current=null;
+    if(!start||!running||remaining<=0)return;
+    const touch=event.changedTouches[0];
+    if(!touch)return;
+    const deltaX=touch.clientX-start.x;
+    const deltaY=touch.clientY-start.y;
+    if(Math.abs(deltaX)<65||Math.abs(deltaX)<Math.abs(deltaY)*1.25)return;
+    if(deltaX<0)nextCard("success");
+    else nextCard("skip");
+  };
   const filteredWords=useMemo(()=>words.filter(w=>(filterType==="Tous"||w.type===filterType)&&(filterDifficulty==="Toutes"||w.difficulty===filterDifficulty)),[words,filterType,filterDifficulty]);
   const filteredPictionaryWords=useMemo(()=>pictionaryWords.filter(w=>pictionaryCategories.includes(w.category)&&(pictionaryDifficulty==="Toutes"||w.difficulty===pictionaryDifficulty)),[pictionaryWords,pictionaryCategories,pictionaryDifficulty]);
   const faCurrentPlayer = faOrder.length ? faNames[faOrder[faRevealIndex]] : "";
@@ -500,20 +533,30 @@ export default function Home() {
         <div className="field"><label>ÉQUIPE 1</label><input value={settings.teamA} onChange={e=>setSettings(s=>({...s,teamA:e.target.value}))}/></div>
         <div className="field"><label>ÉQUIPE 2</label><input value={settings.teamB} onChange={e=>setSettings(s=>({...s,teamB:e.target.value}))}/></div>
       </div>
-      <div className="field"><label>DURÉE D’UN TOUR</label><select value={settings.seconds} onChange={e=>setSettings(s=>({...s,seconds:Number(e.target.value)}))}><option value={60}>60 secondes</option><option value={90}>90 secondes</option><option value={120}>120 secondes</option></select></div>
+      <div className="field">
+        <label>DURÉE D’UN TOUR</label>
+        <div className="duration-picker" aria-label="Durée du tour en heures, minutes et secondes">
+          <label className="duration-unit"><input type="number" inputMode="numeric" min="0" max="23" step="1" value={durationHours} onChange={e=>updateDurationPart("hours",e.target.value)} aria-label="Heures"/><span>HEURES</span></label>
+          <span className="duration-separator">:</span>
+          <label className="duration-unit"><input type="number" inputMode="numeric" min="0" max="59" step="1" value={durationMinutes} onChange={e=>updateDurationPart("minutes",e.target.value)} aria-label="Minutes"/><span>MINUTES</span></label>
+          <span className="duration-separator">:</span>
+          <label className="duration-unit"><input type="number" inputMode="numeric" min="0" max="59" step="1" value={durationSeconds} onChange={e=>updateDurationPart("seconds",e.target.value)} aria-label="Secondes"/><span>SECONDES</span></label>
+        </div>
+        <p className="hint">Choisis librement les heures, minutes et secondes. Maximum : 23 h 59 min 59 s.</p>
+      </div>
       <div className="field"><label>MAXIMUM DE « PASSER » PAR ÉQUIPE / TOUR</label><select value={settings.maxPasses===null?"unlimited":String(settings.maxPasses)} onChange={e=>setSettings(s=>({...s,maxPasses:e.target.value==="unlimited"?null:Number(e.target.value)}))}>
         <option value="unlimited">Illimité (par défaut)</option><option value="0">0 passe</option><option value="1">1 passe</option><option value="2">2 passes</option><option value="3">3 passes</option><option value="4">4 passes</option><option value="5">5 passes</option>
       </select><p className="hint">La limite est remise à zéro au début du tour de chaque équipe.</p></div>
       <div className="field"><label>BANQUE DE MOTS</label><label style={{display:"flex",gap:9,alignItems:"center",fontSize:13,color:"var(--ink)"}}><input type="checkbox" checked={excludeFiction} onChange={e=>setExcludeFiction(e.target.checked)} style={{width:18}}/> Exclure les lieux fictifs</label></div>
       <div className="notice">{wordsReady ? `${words.length} lieux dans la banque.` : "Chargement de la banque…"} Les mots sont mélangés et ne reviennent pas avant que la pile soit épuisée. Le chrono démarre automatiquement au lancement et à chaque nouveau tour.</div>
-      <button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0}>Lancer la partie →</button>
+      <button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0 || settings.seconds<=0}>Lancer la partie →</button>
     </section></>}
     {tab==="jeu"&&started&&<>
       <div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className={turn===i?"score current":"score"} key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div>
       <section className="panel">
         <div className="gamehead"><div><div className="small-label">AU TOUR DE</div><strong>{turn===0?settings.teamA:settings.teamB}</strong></div><div className="small-label">ÉQUIPE {turn+1}</div></div>
         <div className="game-timer-panel">
-          <div className={remaining<=10?"game-timer urgent":"game-timer"}>{minutes}:{seconds}</div>
+          <div className={remaining<=10?"game-timer urgent":"game-timer"}>{timerDisplay}</div>
           <div className="timer-label">{remaining===0?"TEMPS ÉCOULÉ":running?"TEMPS RESTANT":"CHRONO EN PAUSE"}</div>
           <div className="timer-actions">
             <button className="timer-control" onClick={()=>setRunning(value=>!value)} disabled={remaining===0}>{running?"⏸ Pause":"▶ Reprendre"}</button>
@@ -521,7 +564,19 @@ export default function Home() {
           </div>
         </div>
         <div className="progress"><div style={{width:(remaining/settings.seconds*100)+"%"}}/></div>
-        <div className="wordcard"><div className="category">{current?.type} · {current?.difficulty}</div><h2>{current?.name??"Fin de la pile"}</h2><p>Fais deviner sans dire le nom, sans épeler et sans donner le nombre de syllabes.</p></div>
+        <div
+          className="wordcard swipeable-wordcard"
+          onTouchStart={handleCardTouchStart}
+          onTouchEnd={handleCardTouchEnd}
+          onTouchCancel={()=>{swipeStart.current=null;}}
+          style={{touchAction:"pan-y"}}
+          aria-label="Carte de mot. Glisse vers la gauche pour une bonne réponse ou vers la droite pour passer."
+        >
+          <div className="category">{current?.type} · {current?.difficulty}</div>
+          <h2>{current?.name??"Fin de la pile"}</h2>
+          <p>Fais deviner sans dire le nom, sans épeler et sans donner le nombre de syllabes.</p>
+        </div>
+        {remaining>0&&<p className="swipe-hint">← Glisser à gauche : <strong>Bonne réponse</strong> <span>·</span> Glisser à droite : <strong>Passer</strong> →</p>}
         {remaining>0&&<>
           <div className="btnrow" style={{marginTop:10}}>
             <button className="btn accent" style={{flex:1}} onClick={()=>nextCard("success")} disabled={!running}>✓ Bonne réponse</button>
