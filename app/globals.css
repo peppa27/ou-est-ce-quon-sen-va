@@ -168,3 +168,34 @@
 .pictionary-category-option input{width:16px;height:16px;margin:0;accent-color:var(--green);flex:0 0 auto}
 .pictionary-category-option:has(input:checked){background:#f0f7ef;border-color:#a6c0a5}
 @media(max-width:520px){.pictionary-category-option{font-size:12px!important;padding:8px 10px}}
+
+
+/* Timer and turn history for the main guessing game */
+.game-timer-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:8px 0 10px;padding:14px 14px 8px;border:2px solid #dce5dc;border-radius:20px;background:#f7faf6}
+.game-timer{font:700 clamp(58px,15vw,82px) 'Space Grotesk';letter-spacing:-3px;line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
+.game-timer.urgent{color:var(--red);animation:timer-pulse 1s ease-in-out infinite}
+.timer-label{margin-top:7px;font-size:11px;font-weight:900;letter-spacing:2px;color:var(--muted)}
+.timer-actions{display:flex;gap:18px;margin-top:9px}
+.timer-control{border:0;background:transparent;color:#768076;padding:5px 8px;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.timer-control:disabled{opacity:.35;cursor:not-allowed}
+.pass-counter{text-align:center;margin-top:9px;color:var(--muted);font-size:12px;font-weight:700}
+.timer-paused-note{text-align:center;margin:10px 0 0;color:#8a6429}
+.time-up-banner{margin:17px 0 14px;padding:17px 14px;border:1px solid #efc5bd;border-radius:17px;background:#fff0ed;text-align:center}
+.time-up-banner strong{display:block;color:var(--red);font:700 clamp(23px,6vw,31px) 'Space Grotesk';letter-spacing:-.5px}
+.time-up-banner p{margin:6px 0 0;color:#8c4037;font-size:13px;font-weight:700;line-height:1.45}
+.round-history{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:17px;background:#fbfcfa}
+.round-history .sectionhead{margin:0 0 10px}
+.round-history .sectionhead h3{font:700 17px 'Space Grotesk';margin:0}
+.round-history ul{list-style:none;margin:0;padding:0}
+.round-history-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid #e9eee8;font-size:13px;line-height:1.35}
+.round-history-row:first-child{border-top:0}
+.round-history-row>span{overflow-wrap:anywhere}
+.round-history-row>strong{flex-shrink:0;font-size:12px}
+.history-success{color:#277344}
+.history-skip{color:#c44337}
+.round-history-row.history-unfinished{margin-top:4px;padding-top:12px;border-top:1px dashed #d9c7a0;color:#8a6429}
+.round-history-row.history-unfinished strong{color:#8a6429}
+.next-round-button{margin-top:14px;min-height:54px;font-size:16px;box-shadow:0 5px 14px rgba(39,87,55,.16)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+@keyframes timer-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.035);opacity:.78}}
+@media(max-width:520px){.game-timer{font-size:70px}.game-timer-panel{padding:13px 10px 7px}.round-history{padding:13px}}
