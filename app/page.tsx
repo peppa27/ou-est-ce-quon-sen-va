@@ -511,7 +511,7 @@ export default function Home() {
     {tab==="jeu"&&started&&<>
       <div className="scoreboard">{[settings.teamA,settings.teamB].map((team,i)=><div className={turn===i?"score current":"score"} key={i}><small>{team}</small><strong>{scores[i]}</strong></div>)}</div>
       <section className="panel">
-        <div className="gamehead"><div><div className="small-label">AU TOUR DE</div><strong>{turn===0?settings.teamA:settings.teamB}</strong></div><div className="small-label">MANCHE {turn===0?"1":"2"}</div></div>
+        <div className="gamehead"><div><div className="small-label">AU TOUR DE</div><strong>{turn===0?settings.teamA:settings.teamB}</strong></div><div className="small-label">ÉQUIPE {turn+1}</div></div>
         <div className="game-timer-panel">
           <div className={remaining<=10?"game-timer urgent":"game-timer"}>{minutes}:{seconds}</div>
           <div className="timer-label">{remaining===0?"TEMPS ÉCOULÉ":running?"TEMPS RESTANT":"CHRONO EN PAUSE"}</div>
