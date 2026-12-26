@@ -661,7 +661,8 @@ export default function Home() {
           onPointerCancel={handleCardPointerCancel}
           onTransitionEnd={handleCardTransitionEnd}
           style={{
-            touchAction:"pan-y",
+            touchAction:"pan-y pinch-zoom",
+            overscrollBehaviorX:"contain",
             transform:`translate3d(${swipeOffset}px,0,0) rotate(${swipeOffset*0.035}deg) scale(${swipeOutcome?0.94:1})`,
             opacity:swipeOutcome?0.15:1,
             transition:swipeOutcome
