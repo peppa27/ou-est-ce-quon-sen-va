@@ -363,8 +363,8 @@ export default function Home() {
         event.preventDefault();
       }
     };
-    card.addEventListener("touchmove",preventHorizontalBrowserGesture,{passive:false});
-    return ()=>card.removeEventListener("touchmove",preventHorizontalBrowserGesture);
+    document.addEventListener("touchmove",preventHorizontalBrowserGesture,{passive:false,capture:true});
+    return ()=>document.removeEventListener("touchmove",preventHorizontalBrowserGesture,true);
   },[running,remaining,started]);
   const current=roundWords[index];
   const timerHours = Math.floor(remaining / 3600);
@@ -662,7 +662,7 @@ export default function Home() {
           onTransitionEnd={handleCardTransitionEnd}
           style={{
             touchAction:"pan-y pinch-zoom",
-            overscrollBehaviorX:"contain",
+            overscrollBehaviorX:"none",
             transform:`translate3d(${swipeOffset}px,0,0) rotate(${swipeOffset*0.035}deg) scale(${swipeOutcome?0.94:1})`,
             opacity:swipeOutcome?0.15:1,
             transition:swipeOutcome
