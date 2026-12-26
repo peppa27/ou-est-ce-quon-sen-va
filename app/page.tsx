@@ -603,7 +603,7 @@ export default function Home() {
         <option value="unlimited">Illimité (par défaut)</option><option value="0">0 passe</option><option value="1">1 passe</option><option value="2">2 passes</option><option value="3">3 passes</option><option value="4">4 passes</option><option value="5">5 passes</option>
       </select><p className="hint">La limite est remise à zéro au début du tour de chaque équipe.</p></div>
       <div className="field"><label>BANQUE DE MOTS</label><label style={{display:"flex",gap:9,alignItems:"center",fontSize:13,color:"var(--ink)"}}><input type="checkbox" checked={excludeFiction} onChange={e=>setExcludeFiction(e.target.checked)} style={{width:18}}/> Exclure les lieux fictifs</label></div>
-      <div className="notice">{wordsReady ? `${words.length} lieux dans la banque.` : "Chargement de la banque…"} Les mots sont mélangés et ne reviennent pas avant que la pile soit épuisée. Le chrono démarre automatiquement au lancement et à chaque nouveau tour.</div>
+      <div className="notice">{wordsReady ? `${words.length} lieux dans la banque.` : "Chargement de la banque…"} Les lieux sont mélangés aléatoirement à chaque nouvelle partie et chacun apparaît une seule fois. La partie se termine quand toute la banque a été jouée. Le chrono démarre automatiquement au lancement et à chaque nouveau tour.</div>
       <button className="btn primary wide" onClick={startGame} disabled={!wordsReady || words.length === 0 || settings.seconds<=0}>Lancer la partie →</button>
     </section></>}
     {tab==="jeu"&&started&&gameFinished&&<>
